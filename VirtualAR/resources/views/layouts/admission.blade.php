@@ -8,9 +8,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary:       #6366f1; /* Indigo-Purple from Login button */
-            --primary-dark:  #4f46e5;
-            --primary-glow:  rgba(99, 102, 241, 0.25);
+            --primary:       #363d72;
+            --primary-dark:  #2f3565;
+            --primary-glow:  rgba(54, 61, 114, 0.25);
             --accent:        #f59e0b;
             --accent-light:  #fef3c7;
             --success:       #10b981;
@@ -20,7 +20,7 @@
             --danger:        #ef4444;
             --danger-light:  #fee2e2;
             --bg:            #f8fafc;
-            --sidebar-bg:    #111827; /* Exact Dark Navy / Midnight from Login panel */
+            --sidebar-bg:    #ffffff;
             --sidebar-w:     260px;
             --text:          #1e293b;
             --muted:         #64748b;
@@ -45,11 +45,11 @@
             display: flex;
         }
 
-        /* ===== SIDEBAR ===== */
         .sidebar {
             width: var(--sidebar-w);
             min-height: 100vh;
             background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
             display: flex;
             flex-direction: column;
             position: fixed;
@@ -59,29 +59,30 @@
         }
 
         .sidebar-brand {
-            padding: 36px 20px 24px;
+            padding: 24px 20px;
             display: flex;
             flex-direction: column;
             align-items: flex-start;
             justify-content: center;
+            border-bottom: 1px solid var(--border);
         }
         .sidebar-brand .logo-img {
-            height: 85px; /* Sedikit lebih kecil sesuai permintaan */
+            height: 60px;
             width: auto;
             display: block;
-            filter: brightness(0) invert(1);
         }
         .sidebar-brand .brand-name {
             font-size: 0.7rem;
             font-weight: 800;
             letter-spacing: 0.12em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.5);
+            color: var(--muted);
+            margin-top: 5px;
         }
 
         .sidebar-nav {
             flex: 1;
-            padding: 20px 12px;
+            padding: 20px 15px;
             overflow-y: auto;
         }
 
@@ -90,7 +91,7 @@
             font-weight: 700;
             letter-spacing: 0.12em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.3);
+            color: #94a3b8;
             padding: 6px 12px 10px;
             margin-top: 8px;
         }
@@ -99,29 +100,29 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 11px 14px;
-            border-radius: 10px;
+            padding: 12px 18px;
+            border-radius: 8px;
             text-decoration: none;
-            color: rgba(255,255,255,0.6);
+            color: #475569;
             font-size: 0.875rem;
-            font-weight: 500;
-            margin-bottom: 2px;
+            font-weight: 600;
+            margin-bottom: 5px;
             transition: all 0.2s;
         }
-        .nav-item:hover { background: rgba(255,255,255,0.07); color: white; }
+        .nav-item:hover { background: #f1f5f9; color: var(--text); }
         .nav-item.active {
             background: var(--primary);
             color: white;
-            box-shadow: 0 4px 14px var(--primary-glow);
+            box-shadow: none;
         }
-        .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
 
         .sidebar-footer {
-            padding: 16px 12px;
-            border-top: 1px solid rgba(255,255,255,0.07);
+            padding: 16px 15px;
+            border-top: 1px solid var(--border);
         }
-        .nav-item.logout { color: rgba(255,100,100,0.8); }
-        .nav-item.logout:hover { background: rgba(239,68,68,0.15); color: #fca5a5; }
+        .nav-item.logout { color: #ef4444; background: #fef2f2; justify-content: center; font-weight: 700; }
+        .nav-item.logout:hover { background: #fee2e2; color: #dc2626; }
 
         /* ===== MAIN CONTENT ===== */
         .main-wrapper {
@@ -133,8 +134,8 @@
         }
 
         .topbar {
-            background: white;
-            border-bottom: 1px solid var(--border);
+            background: var(--primary);
+            border-bottom: none;
             padding: 0 32px;
             height: 68px;
             display: flex;
@@ -146,26 +147,26 @@
         }
 
         .topbar-title {
-            font-size: 1rem;
+            font-size: 1.05rem;
             font-weight: 700;
-            color: var(--text);
+            color: white;
         }
 
         .topbar-user {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 15px;
         }
         .user-avatar {
-            width: 38px; height: 38px;
+            width: 42px; height: 42px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary), var(--accent));
+            background: #ffffff;
             display: flex; align-items: center; justify-content: center;
-            color: white; font-weight: 800; font-size: 0.9rem;
+            color: var(--primary); font-weight: 800; font-size: 0.95rem;
         }
         .user-info { text-align: right; }
-        .user-info .name { font-size: 0.875rem; font-weight: 700; color: var(--text); }
-        .user-info .role { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+        .user-info .name { font-size: 0.9rem; font-weight: 700; color: white; }
+        .user-info .role { font-size: 0.72rem; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
 
         /* ===== PAGE BODY ===== */
         .page-body {
@@ -273,7 +274,7 @@
         .badge-pending  { background: var(--warning-light); color: #92400e; }
         .badge-success  { background: var(--success-light); color: #065f46; }
         .badge-danger   { background: var(--danger-light);  color: #991b1b; }
-        .badge-primary  { background: rgba(79,70,229,0.1);  color: var(--primary); }
+        .badge-primary  { background: rgba(54, 61, 114, 0.1);  color: var(--primary); }
 
         /* ===== STEP INDICATOR ===== */
         .steps-bar {

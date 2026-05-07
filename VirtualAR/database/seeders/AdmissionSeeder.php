@@ -15,7 +15,7 @@ class AdmissionSeeder extends Seeder
         // Users
         \App\Models\User::create([
             'name' => 'Admin BEC',
-            'email' => 'admin@admin.com',
+            'email' => 'adminBec@gmail.com',
             'password' => \Illuminate\Support\Facades\Hash::make('password'),
             'role' => 'admin',
         ]);

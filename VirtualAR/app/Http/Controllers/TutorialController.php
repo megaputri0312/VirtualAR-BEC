@@ -63,34 +63,36 @@ class TutorialController extends Controller
         
         // Randomized Greeting/Prefix
         $prefixes = [
-            "Halo Kak!", "Siap Kak!", "Wah, pertanyaan bagus nih!", 
-            "Senang sekali Kakak tanya ini.", "Berikut infonya ya Kak:",
-            "Terima kasih atas pertanyaannya!", "Mari saya bantu jelaskan ya."
+            "Halo Kak! ", "Siap Kak, ", "Wah, pertanyaan bagus nih! ", 
+            "Senang sekali Kakak tanya ini. ", "Berikut infonya ya Kak: ",
+            "Terima kasih atas pertanyaannya! ", "Mari saya bantu jelaskan ya. "
         ];
         $prefix = $prefixes[array_rand($prefixes)];
 
-        if (str_contains($lower, 'daftar') || str_contains($lower, 'registrasi') || str_contains($lower, 'gabung') || str_contains($lower, 'masuk') || str_contains($lower, 'bagaimana') || str_contains($lower, 'gimana') || str_contains($lower, 'cara')) {
-            $reply = "$prefix Untuk mendaftar, Kakak cukup klik saja tombol 'DAFTAR SEKARANG' di pojok kanan bawah dashboard ini. Semuanya bisa dilakukan online tanpa ribet, lho! 👍 Apakah sudah dicoba klik tombolnya?";
-        } else if (str_contains($lower, 'biaya') || str_contains($lower, 'harga') || str_contains($lower, 'bayar') || str_contains($lower, 'tarif') || str_contains($lower, 'diskon') || str_contains($lower, 'promo') || str_contains($lower, 'mahal') || str_contains($lower, 'murah')) {
-            $reply = "$prefix Detail biaya sangat bervariasi tergantung program pilihan Kakak, mulai dari Rp 150.000 saja. Kakak bisa lihat rincian lengkapnya di formulir pendaftaran setelah klik tombol 'DAFTAR SEKARANG' ya!";
-        } else if (str_contains($lower, 'lokasi') || str_contains($lower, 'alamat') || str_contains($lower, 'pare') || str_contains($lower, 'kediri') || str_contains($lower, 'dimana') || str_contains($lower, 'tempat')) {
-            $reply = "$prefix Kampus BEC berada di jantung Kampung Inggris Pare, Kediri, Jawa Timur. Alamat lengkapnya di Jl. Anggrek No. 1. Lokasinya sangat strategis dan dekat dengan fasilitas umum. Kakak mau datang dari kota mana?";
-        } else if (str_contains($lower, 'kelas') || str_contains($lower, 'offline') || str_contains($lower, 'online') || str_contains($lower, 'asrama') || str_contains($lower, 'camp') || str_contains($lower, 'mulai')) {
-            $reply = "$prefix Kami punya kelas offline (langsung di asrama) dan kelas online interaktif. Pendaftaran kelas baru ada di tanggal 10 dan 25 setiap bulannya. Mau belajar langsung di tempat atau dari rumah nih?";
-        } else if (str_contains($lower, 'fasilitas') || str_contains($lower, 'ruang') || str_contains($lower, 'kamar') || str_contains($lower, 'foto') || str_contains($lower, 'lihat')) {
-            $reply = "$prefix Di BEC, fasilitas lengkap mulai dari asrama bersih sampai area belajar gazebo. Kakak bisa klik menu 'Daftar Ruangan' di kiri layar untuk lihat detail foto 360 tiap ruangannya. Keren banget kan?";
-        } else if (str_contains($lower, 'sertifikat') || str_contains($lower, 'ijazah') || str_contains($lower, 'hasil') || str_contains($lower, 'belajar')) {
-            $reply = "$prefix Tenang Kak, setiap program sudah termasuk Sertifikat Resmi yang bisa menambah nilai portofolio Kakak. Kalau rajin, nanti skornya bakal mantap juga!";
-        } else if (str_contains($lower, 'halo') || str_contains($lower, 'hi') || str_contains($lower, 'p') || str_contains($lower, 'salam') || str_contains($lower, 'pagi') || str_contains($lower, 'siang') || str_contains($lower, 'malam')) {
-            $reply = "Halo juga Kak! Ada yang bisa saya bantu terkait pendaftaran atau penggunaan Virtual Tour ini?";
-        } else if (str_contains($lower, 'makasih') || str_contains($lower, 'terima kasih') || str_contains($lower, 'tq') || str_contains($lower, 'thanks')) {
-            $reply = "Sama-sama Kak! Senang bisa membantu. Kabari ya kalau sudah daftar, tim kami siap menyambut Kakak di BEC! 🔥";
+        if (preg_match('/(cara|bagaimana|gimana|tutor|langkah|proses).*(daftar|registrasi|masuk|gabung)/i', $lower) || str_contains($lower, 'daftar') || str_contains($lower, 'registrasi')) {
+            $reply = $prefix . "Untuk mendaftar, Kakak cukup klik tombol 'DAFTAR SEKARANG' di pojok kanan bawah layar ini. Nanti isi formulirnya, pilih program, dan selesai! Semuanya bisa dilakukan online tanpa ribet. 👍";
+        } else if (preg_match('/(biaya|harga|tarif|bayar|mahal|murah|duit|dana|uang)/i', $lower)) {
+            $reply = $prefix . "Biaya program di BEC sangat terjangkau, mulai dari Rp 150.000 saja tergantung program yang dipilih. Detail lengkap rincian biaya akan muncul secara otomatis saat Kakak mengisi formulir pendaftaran ya!";
+        } else if (preg_match('/(lokasi|alamat|dimana|mana|kediri|pare|tempat|gedung)/i', $lower)) {
+            $reply = $prefix . "Kampus Brilliant English Course (BEC) berlokasi di Jl. Anggrek No. 1, Kampung Inggris Pare, Kediri, Jawa Timur. Lokasinya sangat asri dan strategis, pas banget buat fokus belajar bahasa Inggris!";
+        } else if (preg_match('/(kelas|program|kursus|belajar|offline|online|asrama|camp|mulai)/i', $lower)) {
+            $reply = $prefix . "Kami menyediakan kelas offline dengan fasilitas asrama (camp) dan juga kelas online interaktif. Pendaftaran kelas baru dibuka setiap tanggal 10 dan 25 setiap bulannya. Kakak tertarik program yang mana nih?";
+        } else if (preg_match('/(fasilitas|foto|ruang|kamar|gazebo|lihat|tampil)/i', $lower)) {
+            $reply = $prefix . "Di Virtual Tour ini Kakak bisa melihat langsung semua fasilitas kami. Coba klik 'Daftar Ruangan' di menu samping kiri untuk melihat foto 360 derajat dari setiap sudut asrama dan kelas kami. Keren kan?";
+        } else if (preg_match('/(sertifikat|ijazah|hasil|lulus|nilai)/i', $lower)) {
+            $reply = $prefix . "Tentu saja Kak! Setiap pendaftar yang menyelesaikan program akan mendapatkan Sertifikat Resmi dari BEC yang diakui dan sangat berguna untuk melamar kerja atau beasiswa.";
+        } else if (preg_match('/(makan|lapar|warung|kuliner|hidup)/i', $lower)) {
+            $reply = $prefix . "Biaya hidup di Pare sangat murah, Kak! Di sekitar kampus banyak sekali warung makan enak dengan harga ramah di kantong pelajar. Dijamin betah deh tinggal di sini.";
+        } else if (preg_match('/(halo|hi|p|assalamu|salam|pagi|siang|malam)/i', $lower)) {
+            $reply = "Halo juga Sobat Brilliant! Ada yang bisa saya bantu terkait informasi pendaftaran atau fasilitas di BEC?";
+        } else if (preg_match('/(makasih|terima kasih|thanks|tq|sip|oke|ok)/i', $lower)) {
+            $reply = "Sama-sama Kak! Senang bisa membantu. Kalau ada pertanyaan lain jangan ragu buat tanya lagi ya. Sampai ketemu di BEC! 🔥";
         } else {
-            $reply = "Halo Sobat! Pertanyaan yang bagus. Saya sarankan Sobat cek menu pendaftaran atau hubungi CS kami di WhatsApp via link pendaftaran untuk respon yang lebih detail. Jadi kapan rencananya Sobat mau gabung?";
+            $reply = "Pertanyaan yang menarik! Untuk respon lebih detail dan cepat, Kakak bisa langsung klik tombol daftar lalu hubungi Admin via WhatsApp yang tertera di sana ya. Tim kami siap membantu 24/7! 😊";
         }
 
         $adminComment = TutorialComment::create([
-            'user_name' => 'Admin Bot',
+            'user_name' => 'Admin',
             'comment_text' => $reply,
             'is_admin' => true,
         ]);
@@ -100,5 +102,40 @@ class TutorialController extends Controller
             'user_comment' => $userComment,
             'admin_comment' => $adminComment
         ]);
+    }
+
+    public function demoIncrement()
+    {
+        $stats = TutorialStat::firstOrCreate(['id' => 1], ['views' => 0, 'likes' => 0]);
+        $stats->increment('views');
+        $stats->increment('likes');
+
+        $placeholderComments = [
+            "Wah, keren banget gedungnya!",
+            "BEC emang terbaik, informasinya lengkap.",
+            "Gak sabar mau gabung ke BEC!",
+            "Virtual tour-nya membantu banget.",
+            "Keren, AR-nya jalan lancar di HP saya."
+        ];
+
+        TutorialComment::create([
+            'user_name' => 'Sobat Brilliant',
+            'comment_text' => $placeholderComments[array_rand($placeholderComments)],
+            'is_admin' => false,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'views' => $stats->views,
+            'likes' => $stats->likes,
+            'comment_count' => TutorialComment::count()
+        ]);
+    }
+
+    public function resetData()
+    {
+        TutorialStat::truncate();
+        TutorialComment::truncate();
+        return response()->json(['success' => true]);
     }
 }

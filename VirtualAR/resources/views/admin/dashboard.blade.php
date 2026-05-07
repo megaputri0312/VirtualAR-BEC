@@ -3,8 +3,77 @@
 
 @section('extra-styles')
 <style>
-    .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }
-    .chart-card { background:white; border-radius:18px; padding:28px; border:1px solid #e2e8f0; box-shadow:0 4px 16px rgba(0,0,0,0.05); }
+    .admin-hero {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #4338ca 100%);
+        border-radius: 20px;
+        padding: 34px 36px;
+        color: white;
+        margin-bottom: 24px;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .admin-hero::after {
+        content: '';
+        position: absolute;
+        right: -50px; top: -70px;
+        width: 320px; height: 320px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.10);
+    }
+    .admin-hero::before {
+        content: '';
+        position: absolute;
+        right: 100px; top: 80px;
+        width: 180px; height: 180px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.08);
+    }
+    .admin-hero__title {
+        font-size: 1.65rem;
+        font-weight: 900;
+        margin-bottom: 6px;
+        position: relative;
+        z-index: 1;
+        letter-spacing: -0.01em;
+    }
+    .admin-hero__subtitle {
+        font-size: 0.9rem;
+        opacity: 0.88;
+        position: relative;
+        z-index: 1;
+        line-height: 1.55;
+        max-width: 680px;
+    }
+    .admin-hero__cta {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.28);
+        background: rgba(255,255,255,0.12);
+        color: white;
+        text-decoration: none;
+        font-weight: 800;
+        box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+        transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+        white-space: nowrap;
+    }
+    .admin-hero__cta:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 36px rgba(0,0,0,0.18);
+        background: rgba(255,255,255,0.16);
+    }
+    .admin-hero__cta svg { width: 18px; height: 18px; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin-bottom: 26px; }
 
     .quick-action {
         background: white; border: 1.5px solid #e2e8f0;
@@ -25,21 +94,31 @@
     .qa-icon svg { width: 28px; height: 28px; }
     .qa-title { font-size: 1rem; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
     .qa-desc  { font-size: 0.83rem; color: #64748b; line-height: 1.45; }
-    @media (max-width: 1100px) { .stat-grid { grid-template-columns: 1fr 1fr; } }
+    .section-title {
+        font-size: 0.8rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #64748b;
+        margin-bottom: 16px;
+    }
+
+    @media (max-width: 1200px) { .stat-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 900px) { .stat-grid { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 600px)  { .stat-grid { grid-template-columns: 1fr; } }
 </style>
 @endsection
 
 @section('content')
 
-    {{-- Welcome --}}
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; flex-wrap:wrap; gap:12px;">
+    {{-- Hero / Header --}}
+    <div class="admin-hero">
         <div>
-            <h1 style="font-size:1.6rem; font-weight:900; color:#0f172a; margin-bottom:4px;">Selamat Datang, Admin 👋</h1>
-            <p style="font-size:0.875rem; color:#64748b;">Ringkasan data sistem pendaftaran BEC per hari ini.</p>
+            <div class="admin-hero__title">Selamat Datang, Admin</div>
+            <div class="admin-hero__subtitle">Ringkasan data sistem pendaftaran BEC per hari ini.</div>
         </div>
-        <a href="{{ route('admin.pendaftar') }}" class="btn btn-primary">
-            <svg style="width:16px;height:16px" viewBox="0 0 24 24"><path fill="currentColor" d="M16,11C17.66,11 18.99,9.66 18.99,8C18.99,6.34 17.66,5 16,5C14.34,5 13,6.34 13,8C13,9.66 14.34,11 16,11M8,11C9.66,11 10.99,9.66 10.99,8C10.99,6.34 9.66,5 8,5C6.34,5 5,6.34 5,8C5,9.66 6.34,11 8,11M8,13C5.67,13 1,14.17 1,16.5V18H15V16.5C15,14.17 10.33,13 8,13M16,13C15.71,13 15.38,13.02 15.03,13.05C16.19,13.89 17,15.02 17,16.5V18H23V16.5C23,14.17 18.33,13 16,13Z"/></svg>
+        <a href="{{ route('admin.pendaftar') }}" class="admin-hero__cta">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M16,11C17.66,11 18.99,9.66 18.99,8C18.99,6.34 17.66,5 16,5C14.34,5 13,6.34 13,8C13,9.66 14.34,11 16,11M8,11C9.66,11 10.99,9.66 10.99,8C10.99,6.34 9.66,5 8,5C6.34,5 5,6.34 5,8C5,9.66 6.34,11 8,11M8,13C5.67,13 1,14.17 1,16.5V18H15V16.5C15,14.17 10.33,13 8,13M16,13C15.71,13 15.38,13.02 15.03,13.05C16.19,13.89 17,15.02 17,16.5V18H23V16.5C23,14.17 18.33,13 16,13Z"/></svg>
             Lihat Semua Pendaftar
         </a>
     </div>
@@ -52,7 +131,7 @@
             </div>
             <div>
                 <div class="stat-value" style="color:#4f46e5;">{{ $stats['total_applicants'] }}</div>
-                <div class="stat-label">Total Pendaftar</div>
+                <div class="stat-label">Pendaftar Baru</div>
             </div>
         </div>
 
@@ -81,15 +160,25 @@
                 <svg style="width:26px;height:26px;color:#10b981" viewBox="0 0 24 24"><path fill="currentColor" d="M19,2L14,6.5V17.5L19,13V2M6.5,5C4.55,5 2.45,5.4 1,6.5V21.16C1,21.41 1.25,21.66 1.5,21.66C1.6,21.66 1.65,21.59 1.75,21.59C3.1,20.94 5.05,20.5 6.5,20.5C8.45,20.5 10.55,20.9 12,22C13.35,21.15 15.8,20.5 17.5,20.5C19.15,20.5 20.85,20.81 22.25,21.56C22.35,21.61 22.4,21.59 22.5,21.59C22.75,21.59 23,21.34 23,21.09V6.5C22.4,6.05 21.75,5.75 21,5.5V19C19.9,18.65 18.7,18.5 17.5,18.5C15.8,18.5 13.35,19.15 12,20V6.5C10.55,5.4 8.45,5 6.5,5Z"/></svg>
             </div>
             <div>
-                <div class="stat-value" style="color:#10b981;">{{ $stats['total_courses'] }}</div>
-                <div class="stat-label">Total Program Kursus</div>
+                <div class="stat-value" style="color:#10b981;">{{ $stats['waiting_payments'] }}</div>
+                <div class="stat-label">Menunggu Pembayaran</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(59,130,246,0.1);">
+                <svg style="width:26px;height:26px;color:#3b82f6" viewBox="0 0 24 24"><path fill="currentColor" d="M13,9V3.5L18.5,9M6,2C4.89,2 4,2.89 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2H6Z"/></svg>
+            </div>
+            <div>
+                <div class="stat-value" style="color:#3b82f6;">{{ $stats['total_programs'] }}</div>
+                <div class="stat-label">Total Jumlah Program</div>
             </div>
         </div>
     </div>
 
     {{-- Quick Actions --}}
     <div class="card">
-        <div style="font-size:0.875rem; font-weight:800; text-transform:uppercase; letter-spacing:0.07em; color:#64748b; margin-bottom:20px;">Aksi Cepat</div>
+        <div class="section-title">Aksi Cepat</div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 20px;">
             <a href="{{ route('admin.pendaftar') }}" class="quick-action">
                 <div class="qa-icon" style="background:rgba(79,70,229,0.1);">

@@ -17,7 +17,7 @@ class TourController extends Controller
     {
         $courses = Course::all();
         $students = Student::with('course')->latest()->take(10)->get();
-        $newRegistrations = Registration::with(['user', 'course', 'period'])->latest()->take(15)->get();
+        $newRegistrations = Registration::with(['user', 'course', 'period', 'comments.user'])->latest()->take(15)->get();
         
         // Additional data for the comprehensive UI
         $banks = DB::table('banks')->where('status', 'active')->get();

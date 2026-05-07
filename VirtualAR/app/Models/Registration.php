@@ -13,6 +13,7 @@ class Registration extends Model
         'user_id',
         'course_id',
         'period_id',
+        'transport_id',
         'payment_proof',
         'status',
         'payment_status'
@@ -31,5 +32,15 @@ class Registration extends Model
     public function period()
     {
         return $this->belongsTo(Period::class);
+    }
+
+    public function transport()
+    {
+        return $this->belongsTo(Transport::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(RegistrationComment::class);
     }
 }

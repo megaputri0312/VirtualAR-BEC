@@ -72,8 +72,14 @@
         {{-- Bill Info --}}
         <div class="bank-info">
             <div class="bill-label">Total Tagihan</div>
-            <div class="bill-amount">Rp {{ number_format($registration->course->price, 0, ',', '.') }}</div>
+            @php
+                $totalPrice = ($registration->course->price ?? 0) + ($registration->transport->price ?? 0);
+            @endphp
+            <div class="bill-amount">Rp {{ number_format($totalPrice, 0, ',', '.') }}</div>
             <div class="detail-row"><span class="key">Kursus</span><span class="val">{{ $registration->course->name }}</span></div>
+            @if($registration->transport)
+                <div class="detail-row"><span class="key">Transportasi</span><span class="val">{{ $registration->transport->name }} (Rp {{ number_format($registration->transport->price, 0, ',', '.') }})</span></div>
+            @endif
             @foreach($banks as $bank)
                 <div class="detail-row" style="margin-top: 10px; border-top: 1px dashed rgba(0,0,0,0.05); padding-top: 10px;">
                     <span class="key">Rekening {{ $bank->name }}</span>

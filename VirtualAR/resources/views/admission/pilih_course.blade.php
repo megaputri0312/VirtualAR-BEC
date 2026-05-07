@@ -3,21 +3,36 @@
 
 @section('extra-styles')
 <style>
-    .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; margin-top: 12px; }
+    .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 12px; }
     .course-card {
-        border: 2px solid #e2e8f0; border-radius: 16px; padding: 24px;
-        cursor: pointer; transition: all 0.25s; position: relative;
-        background: #fffdf5; /* Very light yellow tint */
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid #e2e8f0;
+        background: white;
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+        transition: all 0.25s;
+        position: relative;
     }
-    .course-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 10px 28px rgba(245,158,11,0.15); }
+    .course-card:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0,0,0,0.15); border-color: #363d72; }
     .course-card.selected {
-        border-color: var(--accent); background: #fffbeb;
-        box-shadow: 0 0 0 4px rgba(245,158,11,0.2);
+        border-color: #363d72;
+        box-shadow: 0 0 0 4px rgba(54, 61, 114, 0.2);
     }
-    .course-card input[type=radio] { position: absolute; top: 18px; right: 18px; accent-color: var(--accent); width:18px; height:18px; }
-    .course-name { font-size: 1rem; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
-    .course-price { font-size: 1.3rem; font-weight: 900; color: var(--accent); margin-bottom: 10px; }
-    .course-desc { font-size: 0.83rem; color: #64748b; line-height: 1.55; }
+    
+    .pc-top { background: #363d72; color: white; padding: 25px; transition: background 0.3s; position: relative; }
+    .pc-kode { font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; opacity: 0.9; }
+    .pc-price { font-size: 2rem; font-weight: 800; margin: 0 0 10px 0; color: white; }
+    .pc-name { font-size: 0.9rem; font-weight: 700; text-transform: uppercase; margin-bottom: 5px; }
+    .pc-desc { font-size: 0.9rem; opacity: 0.9; margin-bottom: 8px;}
+    .pc-admin { font-size: 0.85rem; font-weight: 600; }
+    
+    .pc-bottom { padding: 25px; background: white; flex: 1; border-top: 1px solid #e2e8f0; }
+    .pc-feature { display: flex; align-items: flex-start; gap: 12px; font-size: 0.85rem; color: #475569; margin-bottom: 15px; line-height: 1.4; font-weight: 600; }
+    .pc-check { background: #10b981; color: white; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; margin-top: 2px; }
+
+    .course-card input[type=radio] { position: absolute; top: 20px; right: 20px; accent-color: #363d72; width:18px; height:18px; z-index: 10; }
 
     .period-select-wrap {
         background: #f8fafc; border-radius: 14px; padding: 24px; margin-top: 28px;
@@ -71,23 +86,30 @@
             @else
                 <div class="course-grid">
                     @foreach($courses as $course)
-                    <div class="course-card" id="card-{{ $course->id }}"
-                         onclick="selectCourse({{ $course->id }})">
+                    <div class="course-card" id="card-{{ $course->id }}" onclick="selectCourse({{ $course->id }})">
                         <input type="radio" name="course_id" value="{{ $course->id }}" id="course-{{ $course->id }}" required>
-                        <div class="course-name">{{ $course->name }}</div>
-                        <div class="course-price">Rp {{ number_format($course->price, 0, ',', '.') }}</div>
-                        <div class="course-desc" style="margin-bottom: 12px;">{{ $course->description ?? 'Program kursus bahasa Inggris intensif Brilliant English Course.' }}</div>
-                        
-                        @if(isset($features[$course->id]))
-                            <div class="course-features" style="margin-top: 15px; border-top: 1px dashed #e2e8f0; padding-top: 12px;">
+                        <div class="pc-top">
+                            <div class="pc-kode">Kode : {{ substr(md5($course->id), 0, 9) }} ⓘ</div>
+                            <h3 class="pc-price">Rp {{ number_format($course->price, 0, ',', '.') }}</h3>
+                            <div class="pc-name">{{ strtoupper($course->name) }}</div>
+                            <div class="pc-desc">{{ str_contains(strtolower($course->name), 'short') || str_contains(strtolower($course->name), '2') ? '14 Hari' : '30 Hari' }}</div>
+                            <div class="pc-admin">Admin : Rp 125.000</div>
+                        </div>
+                        <div class="pc-bottom">
+                            @if(isset($features[$course->id]) && count($features[$course->id]) > 0)
                                 @foreach($features[$course->id] as $f)
-                                    <div style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.775rem; color: #475569; margin-bottom: 5px;">
-                                        <svg style="width:14px;height:14px;color:#10b981;flex-shrink:0;margin-top:2px" viewBox="0 0 24 24"><path fill="currentColor" d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/></svg>
-                                        <span>{{ $f->feature }}</span>
-                                    </div>
+                                <div class="pc-feature"><span class="pc-check">✔</span> {{ $f->feature }}</div>
                                 @endforeach
-                            </div>
-                        @endif
+                            @else
+                                <div class="pc-feature"><span class="pc-check">✔</span> Free Voucher Brilliant Health Care</div>
+                                <div class="pc-feature"><span class="pc-check">✔</span> Tempat Tinggal / Camp</div>
+                                <div class="pc-feature"><span class="pc-check">✔</span> Modul, Competence & Gelang</div>
+                                <div class="pc-feature"><span class="pc-check">✔</span> Sertifikat</div>
+                                <div class="pc-feature"><span class="pc-check">✔</span> Bonus Materi Psychotraining & Enterpreneurship</div>
+                                <div class="pc-feature"><span class="pc-check">✔</span> Pendidikan Budi Pekerti Luhur Etika Sopan Santun Budaya Jawa</div>
+                                <div class="pc-feature"><span class="pc-check">✔</span> Program 6 Kelas/Hari X 75 Menit</div>
+                            @endif
+                        </div>
                     </div>
                     @endforeach
                 </div>
@@ -111,6 +133,29 @@
                 @endif
             </div>
 
+            {{-- Transport --}}
+            <div class="period-select-wrap" style="margin-top: 15px;">
+                <div style="font-size:0.78rem; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:14px;">Layanan Penjemputan / Transportasi</div>
+
+                @if($transports->isEmpty())
+                    <div style="color:#94a3b8; font-size:0.875rem;">Layanan transportasi tidak tersedia.</div>
+                @else
+                    <select name="transport_id" class="form-control" required style="max-width:400px;">
+                        <option value="">— Pilih Layanan Transport —</option>
+                        @foreach($transports as $transport)
+                        <option value="{{ $transport->id }}">
+                            {{ $transport->name }} (Rp {{ number_format($transport->price, 0, ',', '.') }})
+                        </option>
+                        @endforeach
+                    </select>
+                @endif
+            </div>
+
+            <div id="total-display" style="margin-top: 20px; padding: 20px; background: #e0e7ff; border: 1.5px solid #c7d2fe; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; display: none;">
+                <div style="font-weight: 800; color: #3730a3; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem;">Total Biaya</div>
+                <div id="total-amount" style="font-size: 1.5rem; font-weight: 900; color: #4f46e5;">Rp 0</div>
+            </div>
+
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:32px; padding-top:24px; border-top:1px solid #f1f5f9;">
                 <a href="{{ route('dashboard') }}" class="btn btn-outline">
                     <svg style="width:16px;height:16px" viewBox="0 0 24 24"><path fill="currentColor" d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"/></svg>
@@ -127,10 +172,46 @@
 </div>
 
 <script>
+const coursePrices = @json($courses->pluck('price', 'id'));
+const transportPrices = @json($transports->pluck('price', 'id'));
+
+function calculateTotal() {
+    let total = 0;
+    const courseSelected = document.querySelector('input[name="course_id"]:checked');
+    if (courseSelected && coursePrices[courseSelected.value]) {
+        total += parseFloat(coursePrices[courseSelected.value]);
+    }
+
+    const transportSelect = document.querySelector('select[name="transport_id"]');
+    if (transportSelect) {
+        const transportSelected = transportSelect.value;
+        if (transportSelected && transportPrices[transportSelected]) {
+            total += parseFloat(transportPrices[transportSelected]);
+        }
+    }
+
+    if (courseSelected) {
+        document.getElementById('total-display').style.display = 'flex';
+        document.getElementById('total-amount').innerText = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(total);
+    }
+}
+
 function selectCourse(id) {
     document.querySelectorAll('.course-card').forEach(c => c.classList.remove('selected'));
     document.getElementById('card-' + id).classList.add('selected');
     document.getElementById('course-' + id).checked = true;
+    calculateTotal();
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const transportSelect = document.querySelector('select[name="transport_id"]');
+    if (transportSelect) {
+        transportSelect.addEventListener('change', calculateTotal);
+    }
+    // Initialize if returning back
+    if (document.querySelector('input[name="course_id"]:checked')) {
+        calculateTotal();
+    }
+});
 </script>
 @endsection

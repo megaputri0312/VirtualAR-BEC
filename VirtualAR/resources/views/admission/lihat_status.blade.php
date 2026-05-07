@@ -83,6 +83,8 @@ background:
 
 <p><b>Kursus :</b> {{ $registration->course->name }}</p>
 <p><b>Periode :</b> {{ $registration->period->name }}</p>
+<p><b>Transport :</b> {{ $registration->transport->name ?? '-' }} (Rp {{ number_format($registration->transport->price ?? 0, 0, ',', '.') }})</p>
+<p><b>Total Biaya :</b> Rp {{ number_format(($registration->course->price ?? 0) + ($registration->transport->price ?? 0), 0, ',', '.') }}</p>
 
 <p>
 <b>Status Bayar :</b>

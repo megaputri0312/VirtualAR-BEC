@@ -159,7 +159,7 @@
             Mulai Perjalanan<br><span>Bahasa Inggris</span><br>Anda di BEC
         </h1>
         <p class="brand-desc">
-            Bergabunglah dengan ribuan siswa Brilliant English Course — kursus bahasa Inggris terpercaya di Kampung Inggris, Kediri.
+            Bergabunglah dengan ribuan siswa Brilliant English Course — kursus bahasa Inggris terpercaya.
         </p>
         <div class="stat-chips">
             <div class="stat-chip">

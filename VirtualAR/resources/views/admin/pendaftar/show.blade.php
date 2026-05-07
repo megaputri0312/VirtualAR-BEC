@@ -85,7 +85,15 @@
                     </div>
                     <div class="info-block">
                         <div class="info-key">Biaya Kursus</div>
-                        <div class="info-val" style="color:#4f46e5;">Rp {{ number_format($applicant->course->price, 0, ',', '.') }}</div>
+                        <div class="info-val">Rp {{ number_format($applicant->course->price, 0, ',', '.') }}</div>
+                    </div>
+                    <div class="info-block">
+                        <div class="info-key">Transport</div>
+                        <div class="info-val">{{ $applicant->transport->name ?? '-' }} (Rp {{ number_format($applicant->transport->price ?? 0, 0, ',', '.') }})</div>
+                    </div>
+                    <div class="info-block">
+                        <div class="info-key">Total Biaya</div>
+                        <div class="info-val" style="color:#4f46e5;">Rp {{ number_format(($applicant->course->price ?? 0) + ($applicant->transport->price ?? 0), 0, ',', '.') }}</div>
                     </div>
                     <div class="info-block">
                         <div class="info-key">Status Verifikasi</div>

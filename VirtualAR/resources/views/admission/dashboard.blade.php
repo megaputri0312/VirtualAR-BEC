@@ -3,47 +3,60 @@
 
 @section('extra-styles')
 <style>
-    .welcome-banner {
-        background: linear-gradient(135deg, #003399 0%, #0044cc 60%, #f59e0b 100%);
+    .dash-hero {
+        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #4338ca 100%);
         border-radius: 20px;
-        padding: 36px 40px;
+        padding: 34px 36px;
         color: white;
-        margin-bottom: 32px;
+        margin-bottom: 24px;
         position: relative;
         overflow: hidden;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
     }
-    .welcome-banner::after {
+    .dash-hero::after {
         content: '';
         position: absolute;
-        right: -40px; top: -60px;
-        width: 280px; height: 280px;
+        right: -50px; top: -70px;
+        width: 320px; height: 320px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.10);
+    }
+    .dash-hero::before {
+        content: '';
+        position: absolute;
+        right: 100px; top: 80px;
+        width: 180px; height: 180px;
         border-radius: 50%;
         background: rgba(255,255,255,0.08);
     }
-    .welcome-banner::before {
-        content: '';
-        position: absolute;
-        right: 80px; top: 60px;
-        width: 160px; height: 160px;
-        border-radius: 50%;
-        background: rgba(255,255,255,0.06);
+    .dash-hero__title {
+        font-size: 1.65rem;
+        font-weight: 900;
+        margin-bottom: 6px;
+        position: relative;
+        z-index: 1;
+        letter-spacing: -0.01em;
     }
-    .welcome-banner h1 {
-        font-size: 1.6rem; font-weight: 900;
-        margin-bottom: 8px; position: relative; z-index: 1;
+    .dash-hero__subtitle {
+        font-size: 0.9rem;
+        opacity: 0.88;
+        position: relative;
+        z-index: 1;
+        line-height: 1.55;
+        max-width: 720px;
     }
-    .welcome-banner p {
-        font-size: 0.9rem; opacity: 0.85;
-        position: relative; z-index: 1;
-    }
-
     .status-chip {
         display: inline-flex; align-items: center; gap: 8px;
         background: rgba(255,255,255,0.2);
         border: 1px solid rgba(255,255,255,0.3);
         padding: 8px 16px; border-radius: 99px;
         font-size: 0.8rem; font-weight: 700;
-        margin-top: 16px; position: relative; z-index: 1;
+        position: relative; z-index: 1;
+        white-space: nowrap;
     }
 
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
@@ -94,6 +107,14 @@
     }
 
     .step-label { font-size: 0.72rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+    .section-title {
+        font-size: 0.8rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #64748b;
+        margin-bottom: 16px;
+    }
 
     @media (max-width: 900px) { .grid-4 { grid-template-columns: 1fr 1fr; } .grid-2 { grid-template-columns: 1fr; } }
     @media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
@@ -101,10 +122,12 @@
 @endsection
 
 @section('content')
-    {{-- Welcome Banner --}}
-    <div class="welcome-banner">
-        <h1>Halo, {{ Auth::user()->name }}! 👋</h1>
-        <p>Selamat datang di portal pendaftaran Brilliant English Course. Lengkapi langkah-langkah di bawah untuk menyelesaikan pendaftaran Anda.</p>
+    {{-- Hero / Header --}}
+    <div class="dash-hero">
+        <div>
+            <div class="dash-hero__title">Halo, {{ Auth::user()->name }}!</div>
+            <div class="dash-hero__subtitle">Lengkapi langkah-langkah di bawah untuk menyelesaikan pendaftaran Anda.</div>
+        </div>
         <div class="status-chip">
             <svg style="width:14px;height:14px" viewBox="0 0 24 24"><path fill="currentColor" d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,17L7,12L8.41,10.59L11,13.17V7H13V13.17L15.59,10.59L17,12L12,17Z"/></svg>
             Status: {{ $registration ? ucwords(str_replace('_', ' ', $registration->status)) : 'Belum Mendaftar' }}
@@ -113,7 +136,7 @@
 
     {{-- Progress Steps --}}
     <div class="card" style="margin-bottom: 28px;">
-        <div style="font-size: 0.875rem; font-weight: 700; color: #64748b; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 0.06em;">Progres Pendaftaran</div>
+        <div class="section-title" style="margin-bottom: 20px;">Progres Pendaftaran</div>
 
         @php
             $step1 = isset(Auth::user()->studentDetail->phone);
@@ -217,7 +240,16 @@
     {{-- Summary if registered --}}
     @if($registration)
     <div class="card">
-        <div style="font-size:0.875rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:16px;">Ringkasan Pendaftaran Aktif</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+            <div style="font-size:0.875rem; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:0.06em;">Ringkasan Pendaftaran Aktif</div>
+            @if($registration->payment_status != 'paid' && $registration->status != 'verified' && $registration->status != 'completed')
+            <form action="{{ route('pilih_course.destroy') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan/menghapus pilihan kursus ini? Seluruh form yang sudah diisi di pendaftaran ini akan tereset.');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline btn-sm" style="color:#ef4444; border-color:#fca5a5; background:#fef2f2;">Hapus Pilihan</button>
+            </form>
+            @endif
+        </div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:20px;">
             <div>
                 <div style="font-size:0.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Kursus</div>
@@ -228,8 +260,12 @@
                 <div style="font-weight:800;color:#0f172a;">{{ $registration->period->name ?? '-' }}</div>
             </div>
             <div>
-                <div style="font-size:0.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Biaya</div>
-                <div style="font-weight:800;color:#4f46e5;">Rp {{ number_format($registration->course->price ?? 0, 0, ',', '.') }}</div>
+                <div style="font-size:0.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Transport</div>
+                <div style="font-weight:800;color:#0f172a;">{{ $registration->transport->name ?? '-' }}</div>
+            </div>
+            <div>
+                <div style="font-size:0.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Total Biaya</div>
+                <div style="font-weight:800;color:#4f46e5;">Rp {{ number_format(($registration->course->price ?? 0) + ($registration->transport->price ?? 0), 0, ',', '.') }}</div>
             </div>
             <div>
                 <div style="font-size:0.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Status Bayar</div>

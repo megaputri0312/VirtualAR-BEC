@@ -39,6 +39,7 @@ Route::middleware('auth')->group(function () {
     // Pilih Kursus
     Route::get('/pilih-course', [AdmissionController::class, 'showPilihCourse'])->name('pilih_course');
     Route::post('/pilih-course', [AdmissionController::class, 'storePilihCourse'])->name('pilih_course.store');
+    Route::delete('/batal-kursus', [AdmissionController::class, 'destroyPilihCourse'])->name('pilih_course.destroy');
 
     // Upload Pembayaran
     Route::get('/upload-bayar', [AdmissionController::class, 'showUploadBayar'])->name('upload_bayar');
@@ -70,7 +71,13 @@ Route::middleware('auth')->group(function () {
             Route::get('/kelola-data', [AdminDashboardController::class, 'kelolaData'])->name('kelola_data');
 
             Route::post('/kelola-data/course', [AdminDashboardController::class, 'storeCourse'])->name('course.store');
+            Route::delete('/kelola-data/course/{id}', [AdminDashboardController::class, 'destroyCourse'])->name('course.destroy');
             Route::post('/kelola-data/period', [AdminDashboardController::class, 'storePeriod'])->name('period.store');
+            Route::delete('/kelola-data/period/{id}', [AdminDashboardController::class, 'destroyPeriod'])->name('period.destroy');
+            Route::post('/kelola-data/transport', [AdminDashboardController::class, 'storeTransport'])->name('transport.store');
+            Route::delete('/kelola-data/transport/{id}', [AdminDashboardController::class, 'destroyTransport'])->name('transport.destroy');
+            Route::post('/kelola-data/bank', [AdminDashboardController::class, 'storeBank'])->name('bank.store');
+            Route::delete('/kelola-data/bank/{id}', [AdminDashboardController::class, 'destroyBank'])->name('bank.destroy');
         });
 });
 
@@ -81,3 +88,5 @@ Route::get('/tutorial-data', [TutorialController::class, 'getData']);
 Route::post('/tutorial/view', [TutorialController::class, 'incrementView']);
 Route::post('/tutorial/like', [TutorialController::class, 'toggleLike']);
 Route::post('/tutorial/comment', [TutorialController::class, 'addComment']);
+Route::post('/tutorial/reset', [TutorialController::class, 'resetData']);
+Route::post('/tutorial/demo-increment', [TutorialController::class, 'demoIncrement']);

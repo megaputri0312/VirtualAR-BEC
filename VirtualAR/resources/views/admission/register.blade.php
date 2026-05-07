@@ -95,7 +95,6 @@
             <img src="{{ asset('assets/logo_BEC.png') }}" alt="BEC">
             <div>
                 <div style="font-size:1rem; font-weight:900; color:#0f172a;">Brilliant English Course</div>
-                <div class="bec-name">Kampung Inggris Kediri</div>
             </div>
         </div>
 
