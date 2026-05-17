@@ -14,6 +14,9 @@ class Registration extends Model
         'course_id',
         'period_id',
         'transport_id',
+        'payment_method',
+        'invoice_number',
+        'snap_token',
         'payment_proof',
         'status',
         'payment_status'

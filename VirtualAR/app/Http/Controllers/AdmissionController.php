@@ -13,6 +13,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Midtrans\Config;
+use Midtrans\Snap;
 
 class AdmissionController extends Controller
 {
@@ -41,7 +44,7 @@ class AdmissionController extends Controller
 
         Auth::login($user);
 
-        return redirect()->route('dashboard');
+        return redirect()->route('pos.index');
     }
 
     public function showLogin()
@@ -275,5 +278,331 @@ class AdmissionController extends Controller
         }
 
         return back()->with('success', 'Komentar berhasil dikirim dan telah dibalas otomatis oleh Admin.');
+    }
+
+    // ================= POS SYSTEM =================
+
+    public function showPOS()
+    {
+        $courses = Course::all();
+        $periods = Period::all();
+        $transports = Transport::where('status', 'active')->get();
+        
+        $registration = Registration::where('user_id', Auth::id())->latest()->first();
+
+        return view('admission.pos', compact('courses', 'periods', 'transports', 'registration'));
+    }
+
+    public function processPOS(Request $request)
+    {
+        $request->validate([
+            'course_id' => 'required|exists:courses,id',
+            'period_id' => 'required|exists:periods,id',
+            'transport_id' => 'required|exists:transports,id',
+        ]);
+
+        $course = Course::findOrFail($request->course_id);
+        $transport = Transport::findOrFail($request->transport_id);
+        $total_price = $course->price + ($course->admin_tax ?? 0) + $transport->price;
+        $invoice = 'INV-' . strtoupper(Str::random(8));
+
+        // Create/Update Registration
+        $registration = Registration::updateOrCreate(
+            ['user_id' => Auth::id(), 'status' => 'pending'],
+            [
+                'course_id' => $request->course_id,
+                'period_id' => $request->period_id,
+                'transport_id' => $request->transport_id,
+                'invoice_number' => $invoice,
+                'payment_status' => 'unpaid',
+            ]
+        );
+
+        // Generate Midtrans Snap Token
+        Config::$serverKey = config('midtrans.server_key');
+        Config::$isProduction = config('midtrans.is_production');
+        Config::$isSanitized = config('midtrans.is_sanitized');
+        Config::$is3ds = config('midtrans.is_3ds');
+
+        if (str_contains(Config::$serverKey, 'placeholder')) {
+            return back()->with('error', 'Konfigurasi Midtrans belum lengkap. Silakan masukkan Server Key yang valid di file .env.');
+        }
+
+        try {
+            $params = [
+                'transaction_details' => [
+                    'order_id' => $invoice,
+                    'gross_amount' => (int) $total_price,
+                ],
+                'customer_details' => [
+                    'first_name' => Auth::user()->name,
+                    'email' => Auth::user()->email,
+                ],
+                'item_details' => [
+                    [
+                        'id' => $course->id,
+                        'price' => (int) $course->price,
+                        'quantity' => 1,
+                        'name' => $course->name,
+                    ],
+                    [
+                        'id' => 'admin_' . $course->id,
+                        'price' => (int) ($course->admin_tax ?? 0),
+                        'quantity' => 1,
+                        'name' => 'Biaya Administrasi',
+                    ],
+                    [
+                        'id' => $transport->id,
+                        'price' => (int) $transport->price,
+                        'quantity' => 1,
+                        'name' => 'Transport: ' . $transport->name,
+                    ]
+                ]
+            ];
+
+            $snapToken = Snap::getSnapToken($params);
+            $registration->update(['snap_token' => $snapToken]);
+        } catch (\Exception $e) {
+            return back()->with('error', 'Gagal terhubung ke Midtrans: ' . $e->getMessage());
+        }
+
+        return redirect()->route('lihat_status')->with('success', 'Checkout berhasil. Silakan selesaikan pembayaran.');
+    }
+
+    // ================= DIRECT POS (QUICK REGISTRATION) =================
+
+    public function showDirectPOS()
+    {
+        $courses = Course::all();
+        $periods = Period::all();
+        $transports = Transport::where('status', 'active')->get();
+        return view('admission.direct_pos', compact('courses', 'periods', 'transports'));
+    }
+
+    public function processDirectPOS(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255',
+            'phone' => 'required',
+            'course_id' => 'required|exists:courses,id',
+            'period_id' => 'required|exists:periods,id',
+            'transport_id' => 'required|exists:transports,id',
+        ]);
+
+        // 1. Auto Account Creation (Semi-login)
+        $user = User::where('email', $request->email)->first();
+        if (!$user) {
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make('password'),
+                'role' => 'student',
+                'Status' => 'Aktif',
+            ]);
+        }
+
+        // 2. Log in automatically
+        Auth::login($user);
+
+        // 3. Save Student Detail
+        StudentDetail::updateOrCreate(
+            ['user_id' => $user->id],
+            ['phone' => $request->phone, 'address' => 'Belum diisi']
+        );
+
+        $course = Course::findOrFail($request->course_id);
+        $transport = Transport::findOrFail($request->transport_id);
+        $total_price = $course->price + ($course->admin_tax ?? 0) + $transport->price;
+        $invoice = 'INV-' . strtoupper(Str::random(8));
+
+        // 4. Create Registration
+        $registration = Registration::create([
+            'user_id' => $user->id,
+            'course_id' => $request->course_id,
+            'period_id' => $request->period_id,
+            'transport_id' => $request->transport_id,
+            'invoice_number' => $invoice,
+            'payment_status' => 'unpaid',
+            'status' => 'pending'
+        ]);
+
+        // 5. Generate Midtrans Snap Token
+        Config::$serverKey = config('midtrans.server_key');
+        Config::$isProduction = config('midtrans.is_production');
+        Config::$isSanitized = config('midtrans.is_sanitized');
+        Config::$is3ds = config('midtrans.is_3ds');
+
+        if (str_contains(Config::$serverKey, 'placeholder')) {
+            return redirect()->route('lihat_status')->with('error', 'Konfigurasi Midtrans belum lengkap. Silakan masukkan Server Key yang valid di file .env.');
+        }
+
+        try {
+            $params = [
+                'transaction_details' => [
+                    'order_id' => $invoice,
+                    'gross_amount' => (int) $total_price,
+                ],
+                'customer_details' => [
+                    'first_name' => $request->name,
+                    'email' => $request->email,
+                    'phone' => $request->phone,
+                ],
+                'item_details' => [
+                    [
+                        'id' => $course->id,
+                        'price' => (int) $course->price,
+                        'quantity' => 1,
+                        'name' => $course->name,
+                    ],
+                    [
+                        'id' => 'admin_' . $course->id,
+                        'price' => (int) ($course->admin_tax ?? 0),
+                        'quantity' => 1,
+                        'name' => 'Biaya Administrasi',
+                    ],
+                    [
+                        'id' => $transport->id,
+                        'price' => (int) $transport->price,
+                        'quantity' => 1,
+                        'name' => 'Transport: ' . $transport->name,
+                    ]
+                ]
+            ];
+
+            $snapToken = Snap::getSnapToken($params);
+            $registration->update(['snap_token' => $snapToken]);
+        } catch (\Exception $e) {
+            return redirect()->route('lihat_status')->with('error', 'Gagal terhubung ke Midtrans: ' . $e->getMessage());
+        }
+
+        return redirect()->route('lihat_status')->with('success', 'Pendaftaran Berhasil! Silakan selesaikan pembayaran.');
+    }
+
+    public function showInvoice($id)
+    {
+        $registration = Registration::with(['user', 'course', 'period', 'transport'])->findOrFail($id);
+        
+        // Security check
+        if (Auth::user()->role !== 'admin' && $registration->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        return view('admission.invoice', compact('registration'));
+    }
+
+    public function midtransCallback(Request $request)
+    {
+        $serverKey = config('midtrans.server_key');
+        $hashed = hash("sha512", $request->order_id . $request->status_code . $request->gross_amount . $serverKey);
+
+        if ($hashed == $request->signature_key) {
+            $registration = Registration::where('invoice_number', $request->order_id)->first();
+            if ($registration) {
+                if ($request->transaction_status == 'capture' || $request->transaction_status == 'settlement') {
+                    $registration->update([
+                        'payment_status' => 'paid',
+                        'status' => 'completed',
+                        'payment_type' => $request->payment_type
+                    ]);
+                } else if ($request->transaction_status == 'pending') {
+                    $registration->update(['payment_status' => 'pending_validation']);
+                } else if ($request->transaction_status == 'deny' || $request->transaction_status == 'expire' || $request->transaction_status == 'cancel') {
+                    $registration->update(['payment_status' => 'unpaid']);
+                }
+            }
+        }
+        return response()->json(['status' => 'success']);
+    }
+
+    public function showRegisterPOS()
+    {
+        $courses = Course::all();
+        $periods = Period::all();
+        $transports = Transport::where('status', 'active')->get();
+        return view('admission.register_pos', compact('courses', 'periods', 'transports'));
+    }
+
+    public function processRegisterPOS(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255',
+            'phone' => 'required|string',
+            'course_id' => 'required|exists:courses,id',
+            'period_id' => 'required|exists:periods,id',
+            'transport_id' => 'required|exists:transports,id',
+        ]);
+
+        // 1. Semi-login: Cari atau buat akun user
+        $user = User::where('email', $request->email)->first();
+        if (!$user) {
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'password' => Hash::make('password'), // default password untuk semi-login
+                'role' => 'student',
+                'Status' => 'Aktif',
+            ]);
+        }
+
+        // 2. Simpan detail no HP siswa
+        StudentDetail::updateOrCreate(
+            ['user_id' => $user->id],
+            ['phone' => $request->phone, 'address' => 'Belum diisi']
+        );
+
+        // 3. Login otomatis
+        Auth::login($user);
+
+        // 4. Buat data pendaftaran dengan status pending / unpaid
+        $invoice = 'INV-' . strtoupper(Str::random(8));
+        $registration = Registration::create([
+            'user_id' => $user->id,
+            'course_id' => $request->course_id,
+            'period_id' => $request->period_id,
+            'transport_id' => $request->transport_id,
+            'invoice_number' => $invoice,
+            'payment_status' => 'unpaid',
+            'status' => 'pending'
+        ]);
+
+        return redirect()->route('checkout.index')->with('success', 'Registrasi berhasil! Silakan selesaikan pembayaran.');
+    }
+
+    public function showCheckout()
+    {
+        $registration = Registration::with(['course', 'period', 'transport'])
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->first();
+
+        if (!$registration) {
+            return redirect()->route('register.pos')->with('error', 'Silakan pilih program terlebih dahulu.');
+        }
+
+        return view('admission.checkout', compact('registration'));
+    }
+
+    public function processCheckout(Request $request)
+    {
+        $request->validate([
+            'payment_method' => 'required|string|in:Transfer Bank,E-Wallet,QRIS',
+        ]);
+
+        $registration = Registration::where('user_id', Auth::id())->latest()->first();
+
+        if (!$registration) {
+            return redirect()->route('register.pos')->with('error', 'Pendaftaran tidak ditemukan.');
+        }
+
+        // Update status pendaftaran
+        $registration->update([
+            'payment_method' => $request->payment_method,
+            'payment_status' => 'pending_validation', // status pending menunggu konfirmasi admin
+            'status' => 'pending'
+        ]);
+
+        return redirect()->route('pos.invoice', $registration->id)->with('success', 'Transaksi berhasil diajukan! Bukti invoice Anda telah digenerate.');
     }
 }

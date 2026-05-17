@@ -59,17 +59,17 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-size: cover;
-            background-position: center;
+            background-size: auto 100vh; /* Scale to viewport height, keep aspect ratio */
+            background-position: 0 center;
+            background-repeat: repeat-x; /* Allow the 360 photo to loop horizontally */
+            animation: pan360 40s linear infinite; /* Infinite continuous loop */
         }
         .bg-slide.overlay {
-            animation: crossFade 8s ease-in-out infinite alternate;
+            display: none;
         }
-        @keyframes crossFade {
-            0% { opacity: 0; }
-            45% { opacity: 0; }
-            55% { opacity: 1; }
-            100% { opacity: 1; }
+        @keyframes pan360 {
+            0% { background-position: 0 center; }
+            100% { background-position: -200vh center; } /* 200vh exactly matches a 2:1 equirectangular 360 image width */
         }
 
         .modal-box {
@@ -87,6 +87,15 @@
             from { opacity: 0; transform: scale(0.9) translateY(20px); }
             to { opacity: 1; transform: scale(1) translateY(0); }
         }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes blinkText {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
 
         .modal-box h2 {
             margin-top: 0;
@@ -101,6 +110,7 @@
             -webkit-text-fill-color: transparent;
             background-clip: text;
             color: transparent;
+            animation: blinkText 1.5s ease-in-out infinite;
             font-size: 32px;
             margin-bottom: 20px;
             font-weight: 700;
@@ -550,6 +560,68 @@
             height: 100%;
             background: transparent;
             --poster-color: transparent;
+        }
+
+        /* ===== Hide video duration for second video ===== */
+        #tutorial-video-el.hide-duration::-webkit-media-controls-time-remaining-display,
+        #tutorial-video-el.hide-duration::-webkit-media-controls-current-time-display,
+        #tutorial-video-el.hide-duration::-webkit-media-controls-timeline,
+        #tutorial-video-el.hide-duration::-webkit-media-controls-volume-slider,
+        #tutorial-video-el.hide-duration::-webkit-media-controls-mute-button {
+            display: none !important;
+        }
+        #tutorial-video-el.hide-duration::-webkit-media-controls-panel {
+            justify-content: center;
+            align-items: center;
+            height: 60px;
+            position: relative;
+            bottom: 0;
+        }
+        #tutorial-video-el.hide-duration::-webkit-media-controls-play-button,
+        #tutorial-video-el.hide-duration::-webkit-media-controls-fullscreen-button {
+            display: flex !important;
+            position: relative;
+            margin: 0 15px;
+        }
+        /* Memindahkan kontrol ke bawah */
+        #tutorial-video-el.hide-duration::-webkit-media-controls {
+            display: flex !important;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 20px;
+        }
+
+        /* ===== Step Navigation ===== */
+        .step-nav-overlay {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .step-nav-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .step-nav-btn:hover {
+            background: #0056b3;
         }
 
         /* ===== Tutorial Video Modal ===== */
@@ -1658,6 +1730,100 @@
             0% { transform: scale(1); opacity: 0.8; }
             100% { transform: scale(1.5); opacity: 0; }
         }
+
+        /* ===== Scanning Overlay ===== */
+        #ar-scanning-overlay {
+            position: absolute;
+            inset: 0;
+            background: #000;
+            z-index: 50;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        #ar-scanning-video {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.6;
+        }
+        .scanning-content {
+            position: relative;
+            z-index: 60;
+            text-align: center;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .scanning-circle {
+            width: 120px;
+            height: 120px;
+            border: 4px dashed rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: rotateScanning 4s linear infinite;
+        }
+        .scanning-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulseScanning 2s infinite;
+        }
+        @keyframes rotateScanning {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes pulseScanning {
+            0% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.5; }
+        }
+        .scanning-text {
+            font-size: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        .scanning-subtext {
+            font-size: 14px;
+            opacity: 0.8;
+            max-width: 250px;
+            line-height: 1.5;
+        }
+        .scanning-floor-animation {
+            width: 100px;
+            height: 60px;
+            border: 2px solid white;
+            border-top: none;
+            position: relative;
+            margin-top: 10px;
+        }
+        .scanning-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #007bff;
+            box-shadow: 0 0 15px #007bff;
+            animation: scanLineMove 2s ease-in-out infinite;
+        }
+        @keyframes scanLineMove {
+            0%, 100% { top: 0; }
+            50% { top: 100%; }
+        }
     </style>
 </head>
 <body>
@@ -1667,8 +1833,8 @@
     <!-- Onboarding Elements (Kept for future use, but hidden temporarily) -->
     <div id="audio-modal-overlay">
         <div class="bg-slider-track">
-            <div class="bg-slide" style="background-image: url('{{ asset('assets/foto360/1.jpg') }}');"></div>
-            <div class="bg-slide overlay" style="background-image: url('{{ asset('assets/foto360/2.jpg') }}');"></div>
+            <div class="bg-slide" style="background-image: url('{{ asset('assets/foto360/5e.jpg') }}');"></div>
+            <div class="bg-slide overlay" style="background-image: url('{{ asset('assets/foto360/5e.jpg') }}');"></div>
         </div>
 
         <div id="modal-audio" class="modal-box">
@@ -1717,7 +1883,7 @@
 
         <div id="modal-video" style="display: none;">
             <video id="drone-video" preload="auto">
-                <source src="{{ asset('assets/video/Drone final HD.mp4') }}" type="video/mp4">
+                <source src="{{ asset('assets/video/Drone terbaru.mp4') }}" type="video/mp4">
             </video>
         </div>
     </div>
@@ -1757,6 +1923,7 @@
                 <div class="room-item" data-id="ruang-5g" onclick="switchRoom('ruang-5g')">Ruang 5G</div>
                 <div class="room-item" data-id="ruang-6" onclick="switchRoom('ruang-6')">Ruang 6</div>
                 <div class="room-item" data-id="ruang-6a" onclick="switchRoom('ruang-6a')">Ruang 6A</div>
+                <div class="room-item" data-id="vip-dalam" onclick="switchRoom('vip-dalam')">VIP Dalam</div>
                 <div class="room-item" data-id="ruang-7" onclick="switchRoom('ruang-7')">Ruang 7</div>
                 <div class="room-item" data-id="ruang-7a" onclick="switchRoom('ruang-7a')">Ruang 7A</div>
                 <div class="room-item" data-id="ruang-7b" onclick="switchRoom('ruang-7b')">Ruang 7B</div>
@@ -1766,8 +1933,14 @@
                 <div class="room-item" data-id="ruang-11a" onclick="switchRoom('ruang-11a')">Ruang 11A</div>
                 <div class="room-item" data-id="ruang-11b" onclick="switchRoom('ruang-11b')">Ruang 11B</div>
                 <div class="room-item" data-id="ruang-12" onclick="switchRoom('ruang-12')">Ruang 12</div>
+                <div class="room-item" data-id="ruang-12a" onclick="switchRoom('ruang-12a')">Ruang 12A</div>
                 <div class="room-item" data-id="ruang-13" onclick="switchRoom('ruang-13')">Ruang 13</div>
                 <div class="room-item" data-id="ruang-14" onclick="switchRoom('ruang-14')">Ruang 14</div>
+                <div class="room-item" data-id="camp-reguler" onclick="switchRoom('camp-reguler')">Camp Reguler</div>
+                <div class="room-item" data-id="luar-homestay" onclick="switchRoom('luar-homestay')">Luar Homestay</div>
+                <div class="room-item" data-id="dalam-homestay" onclick="switchRoom('dalam-homestay')">Dalam Homestay</div>
+                <div class="room-item" data-id="luar-vip-putra" onclick="switchRoom('luar-vip-putra')">Luar VIP Putra</div>
+                <div class="room-item" data-id="luar-vip-putri" onclick="switchRoom('luar-vip-putri')">Luar VIP Putri</div>
             </div>
             <div class="sidebar-footer">
                 <button class="btn-sidebar-opt btn-sidebar-close" id="btn-close-sidebar-bottom" onclick="document.getElementById('sidebar-rooms').classList.remove('active')">
@@ -1784,10 +1957,7 @@
         <div id="room-info-card">
             <h4 id="current-room-name">Ruang 1</h4>
             <p style="max-width: 280px; line-height: 1.5; margin-bottom: 12px;">Klik tombol hotspot atau daftar ruangan<br>untuk berpindah ruangan</p>
-            <button id="btn-toggle-dn" class="btn-footer" style="display: none; background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); width: 100%; justify-content: center; padding: 8px;">
-                <svg style="width:20px;height:20px;margin-right:8px;" viewBox="0 0 24 24"><path fill="currentColor" d="M12,18V6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,15.31L23.31,12L20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31Z" /></svg>
-                GANTI SUASANA
-            </button>
+
         </div>
 
         <div id="footer-bar">
@@ -1801,10 +1971,10 @@
                 </button>
             </div>
             <div class="footer-right">
-                <button type="button" class="btn-footer" id="btn-open-registration" onclick="var _o=document.getElementById('register-dom-overlay');if(_o){_o.style.cssText='display:flex!important;position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,0.8);align-items:center;justify-content:center;backdrop-filter:blur(5px);overflow-y:auto;padding:20px;';}">
+                <a href="{{ route('register.pos') }}" class="btn-footer" id="btn-open-registration" style="text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;">
                     <svg style="width:22px;height:22px" viewBox="0 0 24 24"><path fill="currentColor" d="M15,14C12.33,14 7,15.33 7,18V20H23V18C23,15.33 17.67,14 15,14M6,10V7H4V10H1V12H4V15H6V12H9V10M15,12A4,4 0 0,0 19,8A4,4 0 0,0 15,4A4,4 0 0,0 11,8A4,4 0 0,0 15,12Z" /></svg>
-                    DAFTAR SEKARANG
-                </button>
+                    DAFTAR SEKARANG (POS)
+                </a>
             </div>
         </div>
     </div>
@@ -1821,7 +1991,7 @@
                 <div class="tmodal-video-area">
                     <div class="tmodal-video-wrap" style="flex: 1; position: relative; display: flex; align-items: center; justify-content: center; background: #000;">
                         <video id="tutorial-video-el" preload="auto" poster="{{ asset('assets/video/intro video.jpeg') }}" controls style="width: 100%; height: 100%; object-fit: contain;">
-                            <source src="{{ asset('assets/video/video tutorial final.mp4') }}" type="video/mp4">
+                            <source id="video-source-main" src="{{ asset('assets/video/video tutorial final.mp4') }}" type="video/mp4">
                         </video>
                         <div id="tmodal-play-overlay" style="position: absolute; inset: 0; background-image: url('{{ asset('assets/video/intro video.jpeg') }}'); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; cursor: pointer;">
                              <div style="width: 80px; height: 80px; background: rgba(79, 70, 229, 0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; box-shadow: 0 0 30px rgba(79, 70, 229, 0.5);">
@@ -1869,20 +2039,45 @@
 
     <!-- AR Modal -->
     <div id="ar-modal-overlay">
-        <div id="ar-modal-box">
-            <div class="ar-modal-header">
-                <h3>AR BEC - Bangunan 3D</h3>
-                <button class="ar-modal-close" id="ar-modal-close">✕</button>
+        <div id="ar-modal-box" style="position: relative;">
+            <div class="ar-modal-header" style="z-index: 100; padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(to bottom, rgba(0,0,0,0.5), transparent); position: absolute; top: 0; left: 0; width: 100%; box-sizing: border-box;">
+                <h3 id="ar-modal-title" style="margin:0; font-size: 24px; font-weight: 800; color: white; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">AR BEC - Bangunan 3D</h3>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <button onclick="window.closeAllModals()" style="background: rgba(255,255,255,0.15); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: white; border: 1.5px solid rgba(255,255,255,0.3); border-radius: 14px; padding: 12px 24px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); pointer-events: auto;" onmouseover="this.style.background='rgba(255,255,255,0.25)'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='rgba(255,255,255,0.15)'; this.style.transform='translateY(0)';" id="btn-back-from-ar">
+                        <svg style="width:20px;height:20px" viewBox="0 0 24 24"><path fill="currentColor" d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z" /></svg>
+                        Kembali ke Virtual Tour
+                    </button>
+                    <button class="ar-modal-close" id="ar-modal-close" onclick="window.closeAllModals()" style="background: rgba(255,255,255,0.15); backdrop-filter: blur(12px); color: white; border: 1.5px solid rgba(255,255,255,0.3); width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 20px; transition: all 0.3s; pointer-events: auto;" onmouseover="this.style.background='rgba(255,255,255,0.25)'; this.style.transform='rotate(90deg)';" onmouseout="this.style.background='rgba(255,255,255,0.15)'; this.style.transform='rotate(0)';" title="Tutup">✕</button>
+                </div>
             </div>
-            <div class="ar-frame-wrap" style="height: 100vh; width: 100vw;">
+
+            <!-- Scanning Overlay -->
+            <div id="ar-scanning-overlay">
+                <video id="ar-scanning-video" autoplay playsinline muted></video>
+                <div class="scanning-content">
+                    <div class="scanning-circle">
+                        <div class="scanning-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="white"><path d="M12,2C6.48,2 2,6.48 2,12C2,17.52 6.48,22 12,22C17.52,22 22,17.52 22,12C22,6.48 17.52,2 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M13,7H11V13L16.25,16.15L17.25,14.5L13,12V7Z"/></svg>
+                        </div>
+                    </div>
+                    <div class="scanning-text">Mencari Lantai...</div>
+                    <div class="scanning-subtext">Arahkan kamera ke lantai yang datar untuk menempatkan gedung 3D</div>
+                    <div class="scanning-floor-animation">
+                        <div class="scanning-line"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ar-frame-wrap" style="height: 100vh; width: 100vw; position: relative;">
                 <model-viewer id="ar-modal-viewer" src="{{ asset('AR/model/bangunan3d.glb') }}" 
                     ar ar-modes="webxr scene-viewer quick-look" 
                     camera-controls auto-rotate shadow-intensity="1" 
                     exposure="1" environment-image="neutral"
                     loading="eager"
                     style="width: 100%; height: 100%; background: transparent;">
-                    <button slot="ar-button" style="background: #007bff; color: white; border: none; border-radius: 8px; padding: 12px 24px; position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); font-weight: 700; box-shadow: 0 10px 20px rgba(0,123,255,0.3);">
-                        LIHAT DI RUANGAN ANDA (AR)
+                    
+                    <button slot="ar-button" style="background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; border: none; border-radius: 14px; padding: 16px 32px; position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%); font-weight: 800; box-shadow: 0 15px 35px rgba(79, 70, 229, 0.4); font-size: 1.1rem; cursor: pointer; transition: all 0.3s; pointer-events: auto;" onmouseover="this.style.transform='translateX(-50%) translateY(-5px)'; this.style.boxShadow='0 20px 45px rgba(79, 70, 229, 0.5)';" onmouseout="this.style.transform='translateX(-50%) translateY(0)';" id="btn-ar-launch">
+                        ✨ LIHAT DI RUANGAN ANDA (AR)
                     </button>
                 </model-viewer>
             </div>
@@ -2087,10 +2282,10 @@
                                 </div>
 
                                 <div style="display: flex; justify-content: center; gap: 20px;">
-                                    <a href="javascript:void(0)" onclick="if(window.closeRegModal) window.closeRegModal(); if(window.openRegisterIframe) window.openRegisterIframe(); return false;" class="btn-portal-primary" style="width: auto; padding: 18px 60px; font-size: 1.125rem; text-decoration:none;">
+                                    <a href="{{ route('register.pos') }}" class="btn-portal-primary" style="width: auto; padding: 18px 60px; font-size: 1.125rem; text-decoration:none;">
                                         <div style="display:flex; align-items:center; gap:10px;">
                                             <svg style="width:24px;height:24px" viewBox="0 0 24 24"><path fill="currentColor" d="M15,14C12.33,14 7,15.33 7,18V20H23V18C23,15.33 17.67,14 15,14M6,10V7H4V10H1V12H4V15H6V12H9V10M15,12A4,4 0 0,0 19,8A4,4 0 0,0 15,4A4,4 0 0,0 11,8A4,4 0 0,0 15,12Z" /></svg>
-                                            DAFTAR SEKARANG
+                                            MASUK KE POS PENDAFTARAN
                                         </div>
                                     </a>
                                 </div>
@@ -2135,6 +2330,7 @@
                                         <p style="color: #64748b; font-size: 0.95rem; line-height: 1.6;">Selamat bekerja, Admin! Anda sedang berada di panel kontrol utama <strong>adminkampunginggris</strong>. Panel ini terhubung langsung dengan sistem VirtualAR untuk memudahkan verifikasi calon pendaftar yang masuk dari pengalaman VR.</p>
                                         <div style="display: flex; gap: 15px; margin-top: 25px;">
                                             <button class="badge badge-blue" style="cursor: pointer;">Cek Review ({{ $newRegistrations->where('status', 'pending')->count() }})</button>
+                                            <a href="{{ route('admin.pos') }}" class="badge badge-yellow" style="cursor: pointer; text-decoration: none; background: #eab308; color: white;">Point of Sale (POS) Admin</a>
                                             <button class="badge badge-green" style="cursor: pointer;">Verifikasi Pembayaran</button>
                                         </div>
                                     </div>
@@ -2405,11 +2601,35 @@
             // Cancel Voice
             if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             
+            // Stop AR Scanning Camera if active
+            if (window.arCameraStream) {
+                window.arCameraStream.getTracks().forEach(track => track.stop());
+                window.arCameraStream = null;
+            }
+
             // Close AR
             const arModal = document.getElementById('ar-modal-overlay');
             if (arModal) {
                 arModal.classList.remove('active');
-                setTimeout(() => { if (arModal) arModal.style.display = 'none'; }, 400);
+                setTimeout(() => { 
+                    if (arModal) {
+                        arModal.style.display = 'none';
+                        // Reset to default building model
+                        const modalViewer = document.getElementById('ar-modal-viewer');
+                        if (modalViewer) {
+                            modalViewer.src = "{{ asset('AR/model/bangunan3d.glb') }}";
+                        }
+                        // Reset title and scanning text
+                        const modalTitle = document.getElementById('ar-modal-title');
+                        if (modalTitle) {
+                            modalTitle.textContent = "AR BEC - Bangunan 3D";
+                        }
+                        const scanningText = document.querySelector('.scanning-text');
+                        const scanningSubtext = document.querySelector('.scanning-subtext');
+                        if (scanningText) scanningText.textContent = "Mencari Lantai...";
+                        if (scanningSubtext) scanningSubtext.textContent = "Arahkan kamera ke lantai yang datar untuk menempatkan gedung 3D";
+                    }
+                }, 400);
             }
             
             // Close Tutorial
@@ -2570,6 +2790,7 @@
                 { id: "ruang-5g", name: "Ruang 5G", image: "5g.jpg" },
                 { id: "ruang-6", name: "Ruang 6", image: "6.jpg" },
                 { id: "ruang-6a", name: "Ruang 6A", image: "6a.jpg" },
+                { id: "vip-dalam", name: "VIP Dalam", image: "Tampilan Dalam VIP.jpg" },
                 { id: "ruang-7", name: "Ruang 7", image: "7.jpg" },
                 { id: "ruang-7a", name: "Ruang 7A", image: "7a.jpg" },
                 { id: "ruang-7b", name: "Ruang 7B", image: "7b.jpg" },
@@ -2579,13 +2800,21 @@
                 { id: "ruang-11a", name: "Ruang 11A", image: "11a.jpg" },
                 { id: "ruang-11b", name: "Ruang 11B", image: "11b.jpg" },
                 { id: "ruang-12", name: "Ruang 12", image: "12.jpg" },
+                { id: "ruang-12a", name: "Ruang 12A", image: "12 a ( malam hari ).png" },
                 { id: "ruang-13", name: "Ruang 13", image: "13.jpg" },
-                { id: "ruang-14", name: "Ruang 14", image: "14.jpg" }
+                { id: "ruang-14", name: "Ruang 14", image: "14.jpg" },
+                { id: "camp-reguler", name: "Camp Reguler", image: "Camp Reguler ( malam hari).png" },
+                { id: "luar-homestay", name: "Luar Homestay", image: "Tampilan Luar Homestay ( malam hari).png" },
+                { id: "dalam-homestay", name: "Dalam Homestay", image: "Tampilan Dalam Homestay.jpg" },
+                { id: "luar-vip-putra", name: "Luar VIP Putra", image: "Tampilan Luar VIP Putra ( malam hari).png" },
+                { id: "luar-vip-putri", name: "Luar VIP Putri", image: "Tampilan Luar VIP Putri.jpg" },
+                { id: "ruang-2a-malam", name: "Ruang 2A", image: "2 a malam.png" }
             ];
 
             const hotspotsData = {
                 "ruang-1": [ { target: "ruang-2", label: "Menuju Ruang 2", yaw: 0.5, pitch: 0 } ],
-                "ruang-2": [ { target: "ruang-1", label: "Kembali ke Ruang 1", yaw: -2.5, pitch: 0 }, { target: "ruang-3", label: "Menuju Ruang 3", yaw: 0.5, pitch: 0 } ],
+                "ruang-2a-malam": [ { target: "ruang-1", label: "Kembali ke Ruang 1", yaw: -2.5, pitch: 0 }, { target: "ruang-2", label: "Masuk ke Ruang 2", yaw: 0.5, pitch: 0 } ],
+                "ruang-2": [ { target: "ruang-2a-malam", label: "Kembali ke Ruang 2A", yaw: -2.5, pitch: 0 }, { target: "ruang-3", label: "Menuju Ruang 3", yaw: 0.5, pitch: 0 } ],
                 "ruang-3": [ { target: "ruang-2", label: "Kembali ke Ruang 2", yaw: -2.5, pitch: 0 }, { target: "ruang-4a", label: "Menuju Ruang 4A", yaw: 0.5, pitch: 0 } ],
                 "ruang-4a": [ { target: "ruang-3", label: "Kembali ke Ruang 3", yaw: -2.5, pitch: 0 }, { target: "ruang-4b", label: "Menuju Ruang 4B", yaw: 0.5, pitch: 0 } ],
                 "ruang-4b": [ { target: "ruang-4a", label: "Kembali ke Ruang 4A", yaw: -2.5, pitch: 0 }, { target: "ruang-5", label: "Menuju Ruang 5", yaw: 0.5, pitch: 0 } ],
@@ -2597,8 +2826,9 @@
                 "ruang-5e": [ { target: "ruang-5d", label: "Kembali ke Ruang 5D", yaw: -2.5, pitch: 0 }, { target: "ruang-5f", label: "Menuju Ruang 5F", yaw: 0.5, pitch: 0 } ],
                 "ruang-5f": [ { target: "ruang-5e", label: "Kembali ke Ruang 5E", yaw: -2.5, pitch: 0 }, { target: "ruang-5g", label: "Menuju Ruang 5G", yaw: 0.5, pitch: 0 } ],
                 "ruang-5g": [ { target: "ruang-5f", label: "Kembali ke Ruang 5F", yaw: -2.5, pitch: 0 }, { target: "ruang-6", label: "Menuju Ruang 6", yaw: 0.5, pitch: 0 } ],
-                "ruang-6": [ { target: "ruang-5g", label: "Kembali ke Ruang 5G", yaw: -2.5, pitch: 0 }, { target: "ruang-6a", label: "Menuju Ruang 6A", yaw: 0.5, pitch: 0 } ],
+                "ruang-6": [ { target: "ruang-5g", label: "Kembali ke Ruang 5G", yaw: -2.5, pitch: 0 }, { target: "ruang-6a", label: "Menuju Ruang 6A", yaw: 0.5, pitch: 0 }, { target: "vip-dalam", label: "Masuk VIP", yaw: -2.1, pitch: 0.0 } ],
                 "ruang-6a": [ { target: "ruang-6", label: "Kembali ke Ruang 6", yaw: -2.5, pitch: 0 }, { target: "ruang-7", label: "Menuju Ruang 7", yaw: 0.5, pitch: 0 } ],
+                "vip-dalam": [ { target: "ruang-6", label: "Kembali ke Ruang 6", yaw: 3.14, pitch: 0 } ],
                 "ruang-7": [ { target: "ruang-6a", label: "Kembali ke Ruang 6A", yaw: -2.5, pitch: 0 }, { target: "ruang-7a", label: "Menuju Ruang 7A", yaw: 0.5, pitch: 0 } ],
                 "ruang-7a": [ { target: "ruang-7", label: "Kembali ke Ruang 7", yaw: -2.5, pitch: 0 }, { target: "ruang-7b", label: "Menuju Ruang 7B", yaw: 0.5, pitch: 0 } ],
                 "ruang-7b": [ { target: "ruang-7a", label: "Kembali ke Ruang 7A", yaw: -2.5, pitch: 0 }, { target: "ruang-8", label: "Menuju Ruang 8", yaw: 0.5, pitch: 0 } ],
@@ -2607,9 +2837,15 @@
                 "ruang-11": [ { target: "ruang-9", label: "Kembali ke Ruang 9", yaw: -2.5, pitch: 0 }, { target: "ruang-11a", label: "Menuju Ruang 11A", yaw: 0.5, pitch: 0 } ],
                 "ruang-11a": [ { target: "ruang-11", label: "Kembali ke Ruang 11", yaw: -2.5, pitch: 0 }, { target: "ruang-11b", label: "Menuju Ruang 11B", yaw: 0.5, pitch: 0 } ],
                 "ruang-11b": [ { target: "ruang-11a", label: "Kembali ke Ruang 11A", yaw: -2.5, pitch: 0 }, { target: "ruang-12", label: "Menuju Ruang 12", yaw: 0.5, pitch: 0 } ],
-                "ruang-12": [ { target: "ruang-11b", label: "Kembali ke Ruang 11B", yaw: -2.5, pitch: 0 }, { target: "ruang-13", label: "Menuju Ruang 13", yaw: 0.5, pitch: 0 } ],
-                "ruang-13": [ { target: "ruang-12", label: "Kembali ke Ruang 12", yaw: -2.5, pitch: 0 }, { target: "ruang-14", label: "Menuju Ruang 14", yaw: 0.5, pitch: 0 } ],
-                "ruang-14": [ { target: "ruang-13", label: "Kembali ke Ruang 13", yaw: -2.5, pitch: 0 }, { target: "ruang-1", label: "Ke Ruang 1", yaw: 0.5, pitch: 0 } ]
+                "ruang-12": [ { target: "ruang-11b", label: "Kembali ke Ruang 11B", yaw: -2.5, pitch: 0 }, { target: "ruang-12a", label: "Menuju Ruang 12A", yaw: 0.5, pitch: 0 } ],
+                "ruang-12a": [ { target: "ruang-12", label: "Kembali ke Ruang 12", yaw: -2.5, pitch: 0 }, { target: "ruang-13", label: "Menuju Ruang 13", yaw: 0.5, pitch: 0 } ],
+                "ruang-13": [ { target: "ruang-12a", label: "Kembali ke Ruang 12A", yaw: -2.5, pitch: 0 }, { target: "ruang-14", label: "Menuju Ruang 14", yaw: 0.5, pitch: 0 } ],
+                "ruang-14": [ { target: "ruang-13", label: "Kembali ke Ruang 13", yaw: -2.5, pitch: 0 }, { target: "camp-reguler", label: "Menuju Camp Reguler", yaw: 0.5, pitch: 0 } ],
+                "camp-reguler": [ { target: "ruang-14", label: "Kembali ke Ruang 14", yaw: -2.5, pitch: 0 }, { target: "ruang-1", label: "Ke Ruang 1", yaw: 0.5, pitch: 0 }, { target: "luar-homestay", label: "Menuju Luar Homestay", yaw: -0.5, pitch: 0 } ],
+                "luar-homestay": [ { target: "camp-reguler", label: "Kembali ke Camp Reguler", yaw: 3.14, pitch: 0 }, { target: "dalam-homestay", label: "Masuk Dalam Homestay", yaw: 0.0, pitch: 0.0 } ],
+                "dalam-homestay": [ { target: "luar-homestay", label: "Kembali ke Luar Homestay", yaw: -2.5, pitch: 0 }, { target: "luar-vip-putra", label: "Menuju Luar VIP Putra", yaw: 0.5, pitch: 0 } ],
+                "luar-vip-putra": [ { target: "dalam-homestay", label: "Kembali ke Dalam Homestay", yaw: -2.5, pitch: 0 }, { target: "luar-vip-putri", label: "Menuju Luar VIP Putri", yaw: 0.5, pitch: 0 } ],
+                "luar-vip-putri": [ { target: "luar-vip-putra", label: "Kembali ke Luar VIP Putra", yaw: -2.5, pitch: 0 }, { target: "ruang-1", label: "Ke Ruang 1", yaw: 0.5, pitch: 0 } ]
             };
 
             const panoElement = document.getElementById('pano');
@@ -2624,7 +2860,13 @@
                 "ruang-7": "7 ( Siang Hari ).jpeg", "ruang-7a": "7a ( siang hari  ).jpeg", "ruang-7b": "7b ( siang hari ).jpeg", 
                 "ruang-8": "8 ( siang hari ).jpeg", "ruang-9": "9 ( Siang hari ).png", "ruang-11": "11 ( siang hari ).png", 
                 "ruang-11a": "11 a ( Siang Hari ).png", "ruang-11b": "11 b ( siang hari ).png", "ruang-12": "12 ( siang hari ).jpeg", 
-                "ruang-13": "13 ( siang hari ).png", "ruang-14": "14 ( siang hari ).jpeg"
+                "ruang-12a": "12a.jpg", "ruang-13": "13 ( siang hari ).png", "ruang-14": "14 ( siang hari ).jpeg",
+                "camp-reguler": "Tampilan Camp Reguler.jpg", "ruang-2a-malam": "2 a siang.png",
+                "vip-dalam": "Tampilan Dalam VIP ( siang hari ).png",
+                "dalam-homestay": "Tampilan Dalam Homestay ( siang hari ).png",
+                "luar-vip-putra": "Tampilan Luar VIP Putra.jpg",
+                "luar-vip-putri": "Tampilan Luar VIP Putri ( siang hari ).png",
+                "luar-homestay": "Tampilan Luar Homestay.jpg"
             };
 
             rooms.forEach(room => {
@@ -2647,7 +2889,52 @@
                         const container = document.createElement('div');
                         container.className = 'hotspot';
                         container.innerHTML = '<div class="hotspot-icon"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z" /></svg></div><div class="hotspot-label">' + data.label + '</div>';
-                        container.onclick = () => switchRoom(data.target);
+                        container.onclick = () => {
+                        const targetRoomId = data.target.replace('-day', '');
+                        const roomNumber = targetRoomId.replace('ruang-', '');
+                        
+                        // Play audio "menuju ruang X" sebelum pindah ruangan
+                        // Mapping nama ruangan ke audio text
+                        const roomNames = {
+                            '1': 'satu', '2': 'dua', '3': 'tiga', '4a': 'empat A', '4b': 'empat B',
+                            '5': 'lima', '5a': 'lima A', '5b': 'lima B', '5c': 'lima C', '5d': 'lima D', '5e': 'lima E', '5f': 'lima F', '5g': 'lima G',
+                            '6': 'enam', '6a': 'enam A', 'vip-dalam': 'VIP dalam', '7': 'tujuh', '7a': 'tujuh A', '7b': 'tujuh B',
+                            '8': 'delapan', '9': 'sembilan', '11': 'sebelas', '11a': 'sebelas A', '11b': 'sebelas B',
+                            '12': 'dua belas', '12a': 'dua belas A', '13': 'tiga belas', '14': 'empat belas',
+                            'camp-reguler': 'Camp Reguler', 'luar-homestay': 'Luar Homestay', 'dalam-homestay': 'Dalam Homestay',
+                            'luar-vip-putra': 'Luar V I P Putra', 'luar-vip-putri': 'Luar V I P Putri'
+                        };
+                        
+                        const roomNameText = roomNames[roomNumber] || roomNumber;
+                        const isKembali = data.label.toLowerCase().includes('kembali');
+                        const prefix = isKembali ? 'Kembali ke ruang' : 'Menuju ruang';
+                        const audioText = `${prefix} ${roomNameText}`;
+                        
+                        // Mainkan audio menggunakan speech synthesis
+                        if ('speechSynthesis' in window) {
+                            const utterance = new SpeechSynthesisUtterance(audioText);
+                            utterance.lang = 'id-ID';
+                            utterance.rate = 0.9;
+                            utterance.pitch = 1.0;
+                            utterance.volume = 0.8;
+                            
+                            // Cari voice bahasa Indonesia
+                            const voices = window.speechSynthesis.getVoices();
+                            const idVoice = voices.find(voice => voice.lang.includes('id'));
+                            if (idVoice) utterance.voice = idVoice;
+                            
+                            // Pastikan voices sudah dimuat
+                            if (voices.length === 0) {
+                                window.speechSynthesis.getVoices();
+                            }
+                            
+                            window.speechSynthesis.speak(utterance);
+                        }
+                        
+                        // Pindah ruangan setelah audio dimulai
+                        const isRuang2 = data.target === 'ruang-2' || data.target === 'ruang-2-day';
+                        switchRoom(data.target, isRuang2);
+                    };
                         s.hotspotContainer().createHotspot(container, { yaw: data.yaw, pitch: data.pitch });
                     };
                     create(scene);
@@ -2699,19 +2986,48 @@
                     `;
 
                     container.onclick = () => {
-                        // 1. Play voice-over
-                        const arText = "Hai aku merupakan gedung icon Brilliant english course. jika kalian ingin mengunjungi atau ingin bergabung menjadi bagian Brilliant english course maka kalian akan melihat gedung kampung inggris pare ini, selamat datang";
-                        if (typeof window.speakIntro === 'function') {
-                            // Only open the modal AFTER the audio finishes
-                            window.speakIntro(arText, () => {
-                                const arModal = document.getElementById('ar-modal-overlay');
-                                if (arModal) {
-                                    arModal.style.display = 'flex';
-                                    arModal.classList.add('active');
-                                    const mv = document.getElementById('ar-modal-viewer');
-                                    if (mv && mv.dismissPoster) mv.dismissPoster();
-                                }
-                            });
+                        const arModal = document.getElementById('ar-modal-overlay');
+                        const scanningOverlay = document.getElementById('ar-scanning-overlay');
+                        const scanningVideo = document.getElementById('ar-scanning-video');
+
+                        if (arModal && scanningOverlay) {
+                            arModal.style.display = 'flex';
+                            arModal.classList.add('active');
+                            
+                            // Start Camera for Scanning Phase
+                            scanningOverlay.style.display = 'flex';
+                            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                                navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+                                    .then((stream) => {
+                                        window.arCameraStream = stream;
+                                        scanningVideo.srcObject = stream;
+                                        
+                                        // After 4 seconds of "scanning", show the actual model and play voice-over
+                                        setTimeout(() => {
+                                            scanningOverlay.style.transition = 'opacity 0.8s ease';
+                                            scanningOverlay.style.opacity = '0';
+                                            setTimeout(() => {
+                                                scanningOverlay.style.display = 'none';
+                                                scanningOverlay.style.opacity = '1';
+                                                
+                                                const mv = document.getElementById('ar-modal-viewer');
+                                                if (mv && mv.dismissPoster) mv.dismissPoster();
+                                                
+                                                // Play voice-over saat gedung 3D ditampilkan
+                                                const arText = "Hai aku merupakan gedung icon Brilliant english course. jika kalian ingin mengunjungi atau ingin bergabung menjadi bagian Brilliant english course maka kalian akan melihat gedung kampung inggris pare ini, selamat datang";
+                                                if (typeof window.speakIntro === 'function') {
+                                                    window.speakIntro(arText);
+                                                }
+                                            }, 800);
+                                        }, 4000);
+                                    })
+                                    .catch((err) => {
+                                        console.error("Camera failed:", err);
+                                        scanningOverlay.style.display = 'none';
+                                    });
+                            } else {
+                                scanningOverlay.style.display = 'none';
+                            }
                         }
                     };
 
@@ -2723,48 +3039,65 @@
             })();
             // ===== End AR Hotspot Button =====
 
+            
             window.activeSceneId = 'ruang-1';
-            window.switchRoom = function(roomId) {
+            
+            // ===== Hotspot Tengah Bangunan Menuju Ruang 2 Langsung =====
+            // Tambahkan hotspot di tengah bangunan yang menuju ke Ruang 2 langsung
+            function addCenterBuildingHotspot(scene, text, targetSceneId, yaw, pitch, fromHotspot = false) {
+                const container = document.createElement('div');
+                container.className = 'hotspot';
+                container.innerHTML = `
+                    <div class="hotspot-icon">
+                        <svg viewBox="0 0 24 24" fill="white" width="30" height="30">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                        </svg>
+                    </div>
+                    <div class="hotspot-label">${text}</div>
+                `;
+                container.onclick = () => {
+                    switchRoom(targetSceneId, fromHotspot);
+                };
+                scene.hotspotContainer().createHotspot(container, { yaw: yaw, pitch: pitch });
+            }
+            
+            // Hotspot di Ruang 1 menuju Ruang 2
+            // Hotspot ini telah dihapus sesuai permintaan
+            // ===== End Hotspot Tengah Bangunan Menuju Ruang 2 Langsung =====
+            
+            window.switchRoom = function(roomId, fromHotspot = false) {
+                const baseRoomId = roomId.replace('-day', '');
+                
+                // Cek jika menuju Ruang 2 dari hotspot, arahkan ke 2A malam dulu
+                if (baseRoomId === 'ruang-2' && fromHotspot && !roomId.endsWith('-day')) {
+                    if (scenes['ruang-2a-malam'] && window.activeSceneId !== 'ruang-2a-malam' && window.activeSceneId !== 'ruang-2a-malam-day') {
+                        scenes['ruang-2a-malam'].switchTo();
+                        window.activeSceneId = 'ruang-2a-malam';
+                        // Set nama ruangan ke "Ruang 2"
+                        document.getElementById('current-room-name').textContent = 'Ruang 2';
+                        return;
+                    }
+                }
+                
+                // Switch room normal
                 if (scenes[roomId]) {
                     scenes[roomId].switchTo();
                     window.activeSceneId = roomId;
-                    const r = rooms.find(i => i.id === roomId.replace('-day',''));
-                    if (r) document.getElementById('current-room-name').textContent = r.name;
-                    document.querySelectorAll('.room-item').forEach(el => el.classList.toggle('active', el.getAttribute('data-id') === roomId.replace('-day','')));
                     
-                    // Show/Hide Day-Night Toggle Button
-                    const baseId = roomId.replace('-day', '');
-                    const btnDN = document.getElementById('btn-toggle-dn');
-                    if (dnPairs[baseId]) {
-                        btnDN.style.display = 'flex';
+                    // Perbarui nama ruangan di pojok kiri
+                    if (roomId === 'ruang-2' || roomId === 'ruang-2-day' || 
+                        roomId === 'ruang-2a-malam' || roomId === 'ruang-2a-siang') {
+                        document.getElementById('current-room-name').textContent = 'Ruang 2';
                     } else {
-                        btnDN.style.display = 'none';
+                        const r = rooms.find(i => i.id === roomId.replace('-day',''));
+                        if (r) document.getElementById('current-room-name').textContent = r.name;
                     }
+                    
+                    document.querySelectorAll('.room-item').forEach(el => el.classList.toggle('active', el.getAttribute('data-id') === roomId.replace('-day','')));
 
                     if (window.startAutorotate) window.startAutorotate();
                 }
             };
-
-            document.getElementById('btn-toggle-dn').onclick = function() {
-                const c = window.activeSceneId;
-                if (!c) return;
-                const baseId = c.replace('-day', '');
-                
-                if (c.endsWith("-day")) {
-                    // Switch to Night
-                    const v = scenes[c].view();
-                    scenes[baseId].view().setYaw(v.yaw());
-                    scenes[baseId].view().setPitch(v.pitch());
-                    switchRoom(baseId);
-                } else if (dnPairs[baseId]) {
-                    // Switch to Day
-                    const v = scenes[c].view();
-                    scenes[baseId + "-day"].view().setYaw(v.yaw());
-                    scenes[baseId + "-day"].view().setPitch(v.pitch());
-                    switchRoom(baseId + "-day");
-                }
-            };
-
             setInterval(() => {
                 const c = window.activeSceneId;
                 if (!c) return;
@@ -2842,6 +3175,14 @@
             const tCommentSubmit  = document.getElementById('tmodal-send-comment');
             const tStatLike       = document.getElementById('tmodal-stat-like');
             const tStatComment    = document.getElementById('tmodal-stat-comment');
+
+            // Array video untuk playback berurutan
+            const videoSources = [
+                "{{ asset('assets/video/video tutorial final.mp4') }}",
+                "{{ asset('assets/video/sdh edit.mp4') }}"
+            ];
+            let currentVideoIndex = 1;
+            let isSecondVideo = false;
 
             let tViews = 0, tLikes = 0, tLiked = false, tComments = 0;
 
@@ -2956,6 +3297,11 @@
                 tutorialOverlay.classList.remove('active');
                 tutorialVideoEl.pause();
                 tutorialVideoEl.currentTime = 0;
+                // Reset ke video pertama
+                tutorialVideoEl.src = videoSources[0];
+                currentVideoIndex = 1;
+                isSecondVideo = false;
+                tutorialVideoEl.classList.remove('hide-duration');
                 tPlayOverlay.style.display = 'flex';
                 tPlayOverlay.style.opacity = '1';
                 tProgressFill.style.width = '0%';
@@ -2978,12 +3324,12 @@
 
                 speakIntro(introText, function() {
                     tutorialVideoEl.play()
-                        .then(() => { 
+                        .then(() => {
                             tPlayOverlay.style.transition = 'opacity 0.6s ease';
                             tPlayOverlay.style.opacity = '0';
                             setTimeout(() => {
-                                tPlayOverlay.style.display = 'none'; 
-                                tPlayOverlay.style.opacity = '1'; 
+                                tPlayOverlay.style.display = 'none';
+                                tPlayOverlay.style.opacity = '1';
                                 tPlayOverlay.setAttribute('data-speaking', 'false');
                             }, 600);
                         })
@@ -2993,6 +3339,25 @@
                         });
                 });
             });
+
+            // ===== Play second video after first video ends =====
+            tutorialVideoEl.addEventListener('ended', function() {
+                if (currentVideoIndex < videoSources.length) {
+                    // Ganti ke video kedua dan sembunyikan durasi
+                    isSecondVideo = true;
+                    tutorialVideoEl.classList.add('hide-duration');
+                    tutorialVideoEl.src = videoSources[currentVideoIndex];
+                    tutorialVideoEl.load();
+                    tutorialVideoEl.play()
+                        .then(() => {
+                            currentVideoIndex++;
+                        })
+                        .catch(err => {
+                            console.log('Second video play error:', err);
+                        });
+                }
+            });
+            // ===== End sequential video playback =====
 
             function updateStats() {
                 tViewCount.textContent = tViews;
@@ -3072,7 +3437,7 @@
             window.submitComment = submitComment;
 
             function updateCommentCounts() {
-                tCommentCount.textContent = tComments;
+                if (tCommentCount) tCommentCount.textContent = tComments;
                 const headerCount = document.getElementById('tmodal-comment-count-header');
                 if (headerCount) headerCount.textContent = tComments;
             }

@@ -73,10 +73,20 @@
         <div class="bank-info">
             <div class="bill-label">Total Tagihan</div>
             @php
-                $totalPrice = ($registration->course->price ?? 0) + ($registration->transport->price ?? 0);
+                $totalPrice = ($registration->course->price ?? 0) + ($registration->course->admin_tax ?? 0) + ($registration->transport->price ?? 0);
             @endphp
             <div class="bill-amount">Rp {{ number_format($totalPrice, 0, ',', '.') }}</div>
-            <div class="detail-row"><span class="key">Kursus</span><span class="val">{{ $registration->course->name }}</span></div>
+            <div class="detail-row"><span class="key">Kursus</span><span class="val">{{ $registration->course->name }} (Rp {{ number_format($registration->course->price ?? 0, 0, ',', '.') }})</span></div>
+            <div class="detail-row">
+                <span class="key">Biaya Pendaftaran / Admin</span>
+                <span class="val">
+                    @if(($registration->course->admin_tax ?? 0) > 0)
+                        Rp {{ number_format($registration->course->admin_tax, 0, ',', '.') }}
+                    @else
+                        <span style="color:#10b981">Gratis</span>
+                    @endif
+                </span>
+            </div>
             @if($registration->transport)
                 <div class="detail-row"><span class="key">Transportasi</span><span class="val">{{ $registration->transport->name }} (Rp {{ number_format($registration->transport->price, 0, ',', '.') }})</span></div>
             @endif

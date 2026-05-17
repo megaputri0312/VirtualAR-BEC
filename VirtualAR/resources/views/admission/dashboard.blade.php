@@ -128,9 +128,9 @@
             <div class="dash-hero__title">Halo, {{ Auth::user()->name }}!</div>
             <div class="dash-hero__subtitle">Lengkapi langkah-langkah di bawah untuk menyelesaikan pendaftaran Anda.</div>
         </div>
-        <div class="status-chip">
+        <div class="status-chip" style="{{ $registration && $registration->payment_status == 'paid' ? 'background:rgba(16,185,129,0.2); border-color:#10b981; color:#10b981;' : '' }}">
             <svg style="width:14px;height:14px" viewBox="0 0 24 24"><path fill="currentColor" d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,17L7,12L8.41,10.59L11,13.17V7H13V13.17L15.59,10.59L17,12L12,17Z"/></svg>
-            Status: {{ $registration ? ucwords(str_replace('_', ' ', $registration->status)) : 'Belum Mendaftar' }}
+            Status: {{ $registration ? ($registration->payment_status == 'paid' ? 'Lunas' : ucwords(str_replace('_', ' ', $registration->status))) : 'Belum Mendaftar' }}
         </div>
     </div>
 
@@ -265,7 +265,7 @@
             </div>
             <div>
                 <div style="font-size:0.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Total Biaya</div>
-                <div style="font-weight:800;color:#4f46e5;">Rp {{ number_format(($registration->course->price ?? 0) + ($registration->transport->price ?? 0), 0, ',', '.') }}</div>
+                <div style="font-weight:800;color:#4f46e5;">Rp {{ number_format(($registration->course->price ?? 0) + ($registration->course->admin_tax ?? 0) + ($registration->transport->price ?? 0), 0, ',', '.') }}</div>
             </div>
             <div>
                 <div style="font-size:0.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Status Bayar</div>
@@ -275,6 +275,14 @@
                 </span>
             </div>
         </div>
+        
+        @if($registration->payment_status == 'paid')
+        <div style="margin-top: 24px; border-top: 1px dashed #e2e8f0; padding-top: 16px; display: flex; justify-content: flex-end;">
+            <a href="{{ route('pos.invoice', $registration->id) }}" target="_blank" class="btn btn-primary" style="background:#10b981; color:white; border:none; padding:10px 20px; font-weight:800; font-size:0.85rem; border-radius:10px; display:inline-flex; align-items:center; gap:8px; text-decoration:none; transition:all 0.2s; box-shadow: 0 4px 12px rgba(16,185,129,0.15);">
+                <i class="fas fa-print"></i> Cetak Invoice / Bukti Daftar
+            </a>
+        </div>
+        @endif
     </div>
     @endif
 @endsection

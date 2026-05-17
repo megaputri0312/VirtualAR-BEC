@@ -25,6 +25,12 @@ Route::post('/login', [AdmissionController::class, 'login'])->name('login.store'
 Route::post('/logout', [AdmissionController::class, 'logout'])->name('logout');
 
 // =======================
+// REGISTER DENGAN POS (GUEST ACCESSIBLE)
+// =======================
+Route::get('/register-pos', [AdmissionController::class, 'showRegisterPOS'])->name('register.pos');
+Route::post('/register-pos', [AdmissionController::class, 'processRegisterPOS'])->name('register.pos.process');
+
+// =======================
 // USER (STUDENT FLOW)
 // =======================
 Route::middleware('auth')->group(function () {
@@ -50,6 +56,19 @@ Route::middleware('auth')->group(function () {
 
     // Komentar
     Route::post('/tambah-komentar', [AdmissionController::class, 'storeKomentar'])->name('komentar.store');
+
+    // POS System (Student)
+    Route::get('/pos', [AdmissionController::class, 'showPOS'])->name('pos.index');
+    Route::post('/pos', [AdmissionController::class, 'processPOS'])->name('pos.process');
+
+    // Checkout POS (Student)
+    Route::get('/checkout', [AdmissionController::class, 'showCheckout'])->name('checkout.index');
+    Route::post('/checkout', [AdmissionController::class, 'processCheckout'])->name('checkout.process');
+
+    // Quick Registration (Direct POS)
+    Route::get('/pendaftaran-cepat', [AdmissionController::class, 'showDirectPOS'])->name('pos.direct');
+    Route::post('/pendaftaran-cepat', [AdmissionController::class, 'processDirectPOS'])->name('pos.direct.process');
+    Route::get('/invoice/{id}', [AdmissionController::class, 'showInvoice'])->name('pos.invoice');
 
     // =======================
     // ADMIN
@@ -78,6 +97,12 @@ Route::middleware('auth')->group(function () {
             Route::delete('/kelola-data/transport/{id}', [AdminDashboardController::class, 'destroyTransport'])->name('transport.destroy');
             Route::post('/kelola-data/bank', [AdminDashboardController::class, 'storeBank'])->name('bank.store');
             Route::delete('/kelola-data/bank/{id}', [AdminDashboardController::class, 'destroyBank'])->name('bank.destroy');
+
+            Route::get('/pos', [AdminDashboardController::class, 'showPOS'])->name('pos');
+            Route::post('/pos', [AdminDashboardController::class, 'processPOS'])->name('pos.process');
+
+            Route::get('/laporan', [AdminDashboardController::class, 'laporan'])->name('laporan');
+            Route::get('/siswa', [AdminDashboardController::class, 'siswa'])->name('siswa');
         });
 });
 

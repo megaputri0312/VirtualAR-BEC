@@ -131,7 +131,7 @@
             </div>
             <div>
                 <div class="stat-value" style="color:#4f46e5;">{{ $stats['total_applicants'] }}</div>
-                <div class="stat-label">Pendaftar Baru</div>
+                <div class="stat-label">Total Pendaftar</div>
             </div>
         </div>
 
@@ -151,51 +151,69 @@
             </div>
             <div>
                 <div class="stat-value" style="color:#ef4444;">{{ $stats['pending_payments'] }}</div>
-                <div class="stat-label">Menunggu Validasi Bayar</div>
+                <div class="stat-label">Menunggu Validasi</div>
             </div>
         </div>
 
         <div class="stat-card">
             <div class="stat-icon" style="background:rgba(16,185,129,0.1);">
-                <svg style="width:26px;height:26px;color:#10b981" viewBox="0 0 24 24"><path fill="currentColor" d="M19,2L14,6.5V17.5L19,13V2M6.5,5C4.55,5 2.45,5.4 1,6.5V21.16C1,21.41 1.25,21.66 1.5,21.66C1.6,21.66 1.65,21.59 1.75,21.59C3.1,20.94 5.05,20.5 6.5,20.5C8.45,20.5 10.55,20.9 12,22C13.35,21.15 15.8,20.5 17.5,20.5C19.15,20.5 20.85,20.81 22.25,21.56C22.35,21.61 22.4,21.59 22.5,21.59C22.75,21.59 23,21.34 23,21.09V6.5C22.4,6.05 21.75,5.75 21,5.5V19C19.9,18.65 18.7,18.5 17.5,18.5C15.8,18.5 13.35,19.15 12,20V6.5C10.55,5.4 8.45,5 6.5,5Z"/></svg>
+                <svg style="width:26px;height:26px;color:#10b981" viewBox="0 0 24 24"><path fill="currentColor" d="M12,2C6.48,2 2,6.48 2,12C2,17.52 6.48,22 12,22C17.52,22 22,17.52 22,12C22,6.48 17.52,2 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,7C10.34,7 9,8.34 9,10C9,11.66 10.34,13 12,13C13.66,13 15,11.66 15,10C15,8.34 13.66,7 12,7M12,14C10,14 6,15 6,17V18H18V17C18,15 14,14 12,14Z"/></svg>
             </div>
             <div>
-                <div class="stat-value" style="color:#10b981;">{{ $stats['waiting_payments'] }}</div>
-                <div class="stat-label">Menunggu Pembayaran</div>
+                <div class="stat-value" style="color:#10b981;">{{ $stats['total_students'] }}</div>
+                <div class="stat-label">Total Siswa</div>
             </div>
         </div>
 
         <div class="stat-card">
             <div class="stat-icon" style="background:rgba(59,130,246,0.1);">
-                <svg style="width:26px;height:26px;color:#3b82f6" viewBox="0 0 24 24"><path fill="currentColor" d="M13,9V3.5L18.5,9M6,2C4.89,2 4,2.89 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2H6Z"/></svg>
+                <svg style="width:26px;height:26px;color:#3b82f6" viewBox="0 0 24 24"><path fill="currentColor" d="M12,2C6.48,2 2,6.48 2,12C2,17.52 6.48,22 12,22C17.52,22 22,17.52 22,12C22,6.48 17.52,2 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M15,13V15H13V13H15M11,13V15H9V13H11M15,11V12H9V11H15M15,9V10H9V9H15Z"/></svg>
             </div>
             <div>
-                <div class="stat-value" style="color:#3b82f6;">{{ $stats['total_programs'] }}</div>
-                <div class="stat-label">Total Jumlah Program</div>
+                <div class="stat-value" style="color:#3b82f6;">Rp {{ number_format($stats['total_income'], 0, ',', '.') }}</div>
+                <div class="stat-label">Total Pemasukan</div>
             </div>
         </div>
     </div>
 
     {{-- Quick Actions --}}
     <div class="card">
-        <div class="section-title">Aksi Cepat</div>
+        <div class="section-title">Aksi Cepat Admin POS</div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 20px;">
-            <a href="{{ route('admin.pendaftar') }}" class="quick-action">
+            <a href="{{ route('admin.pos') }}" class="quick-action">
                 <div class="qa-icon" style="background:rgba(79,70,229,0.1);">
-                    <svg style="color:#4f46e5" viewBox="0 0 24 24"><path fill="currentColor" d="M16,11C17.66,11 18.99,9.66 18.99,8C18.99,6.34 17.66,5 16,5C14.34,5 13,6.34 13,8C13,9.66 14.34,11 16,11M8,11C9.66,11 10.99,9.66 10.99,8C10.99,6.34 9.66,5 8,5C6.34,5 5,6.34 5,8C5,9.66 6.34,11 8,11M8,13C5.67,13 1,14.17 1,16.5V18H15V16.5C15,14.17 10.33,13 8,13M16,13C15.71,13 15.38,13.02 15.03,13.05C16.19,13.89 17,15.02 17,16.5V18H23V16.5C23,14.17 18.33,13 16,13Z"/></svg>
+                    <svg style="color:#4f46e5" viewBox="0 0 24 24"><path fill="currentColor" d="M11,9H13V6H16V4H13V1H11V4H8V6H11V9M7,18A2,2 0 0,0 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20A2,2 0 0,0 7,18M17,18A2,2 0 0,0 15,20A2,2 0 0,0 17,22A2,2 0 0,0 19,20A2,2 0 0,0 17,18M7.17,14.75L7.2,14.63L8.1,13H15.55C16.3,13 16.96,12.59 17.3,11.97L21.16,4.96L19.42,4H19.41L18.31,6L15.55,11H8.53L8.4,10.73L6.16,6L5.21,4L4.27,2H1V4H3L6.6,11.59L5.25,14.04C5.09,14.32 5,14.65 5,15A2,2 0 0,0 7,17H19V15H7.42C7.29,15 7.17,14.89 7.17,14.75Z"/></svg>
                 </div>
                 <div>
-                    <div class="qa-title">Kelola Data Pendaftar</div>
-                    <div class="qa-desc">Verifikasi data siswa dan validasi bukti pembayaran masuk.</div>
+                    <div class="qa-title">POS Pendaftaran Cepat</div>
+                    <div class="qa-desc">Daftarkan siswa baru langsung dari meja admin secara offline.</div>
                 </div>
             </a>
-            <a href="{{ route('admin.kelola_data') }}" class="quick-action">
-                <div class="qa-icon" style="background:rgba(16,185,129,0.1);">
-                    <svg style="color:#10b981" viewBox="0 0 24 24"><path fill="currentColor" d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.97 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.97 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/></svg>
+            <a href="{{ route('admin.pendaftar') }}" class="quick-action">
+                <div class="qa-icon" style="background:rgba(245,158,11,0.1);">
+                    <svg style="color:#f59e0b" viewBox="0 0 24 24"><path fill="currentColor" d="M12,15V17H2V15H12M12,11V13H2V11H12M12,7V9H2V7H12M16,5V21H14V5H16M22,5V21H20V5H22M18,5V21H18V5H18Z"/></svg>
                 </div>
                 <div>
-                    <div class="qa-title">Kelola Kursus &amp; Periode</div>
-                    <div class="qa-desc">Tambah, edit program kursus dan jadwal periode belajar.</div>
+                    <div class="qa-title">Verifikasi Transaksi</div>
+                    <div class="qa-desc">Cek pembayaran masuk dan verifikasi status pendaftaran.</div>
+                </div>
+            </a>
+            <a href="{{ route('admin.laporan') }}" class="quick-action">
+                <div class="qa-icon" style="background:rgba(16,185,129,0.1);">
+                    <svg style="color:#10b981" viewBox="0 0 24 24"><path fill="currentColor" d="M13,9V3.5L18.5,9M6,2C4.89,2 4,2.89 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2H6Z"/></svg>
+                </div>
+                <div>
+                    <div class="qa-title">Laporan Keuangan</div>
+                    <div class="qa-desc">Lihat rekapitulasi pemasukan harian dan bulanan secara otomatis.</div>
+                </div>
+            </a>
+            <a href="{{ route('admin.siswa') }}" class="quick-action">
+                <div class="qa-icon" style="background:rgba(59,130,246,0.1);">
+                    <svg style="color:#3b82f6" viewBox="0 0 24 24"><path fill="currentColor" d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/></svg>
+                </div>
+                <div>
+                    <div class="qa-title">Manajemen Siswa</div>
+                    <div class="qa-desc">Kelola data seluruh siswa yang telah terdaftar di sistem.</div>
                 </div>
             </a>
         </div>

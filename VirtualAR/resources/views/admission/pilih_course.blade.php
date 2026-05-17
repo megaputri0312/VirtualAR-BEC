@@ -92,8 +92,11 @@
                             <div class="pc-kode">Kode : {{ substr(md5($course->id), 0, 9) }} ⓘ</div>
                             <h3 class="pc-price">Rp {{ number_format($course->price, 0, ',', '.') }}</h3>
                             <div class="pc-name">{{ strtoupper($course->name) }}</div>
-                            <div class="pc-desc">{{ str_contains(strtolower($course->name), 'short') || str_contains(strtolower($course->name), '2') ? '14 Hari' : '30 Hari' }}</div>
-                            <div class="pc-admin">Admin : Rp 125.000</div>
+                            <div class="pc-desc" style="display: flex; gap: 8px; font-size: 0.8rem; margin-bottom: 8px; opacity: 0.95;">
+                                <span style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px;">{{ strtoupper($course->type) }}</span>
+                                <span style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px;">{{ $course->duration ?? '30 Hari' }}</span>
+                            </div>
+                            <div class="pc-admin">Admin : {{ $course->admin_tax > 0 ? 'Rp ' . number_format($course->admin_tax, 0, ',', '.') : 'Gratis' }}</div>
                         </div>
                         <div class="pc-bottom">
                             @if(isset($features[$course->id]) && count($features[$course->id]) > 0)
@@ -172,14 +175,16 @@
 </div>
 
 <script>
-const coursePrices = @json($courses->pluck('price', 'id'));
+const coursesData = @json($courses->keyBy('id'));
 const transportPrices = @json($transports->pluck('price', 'id'));
 
 function calculateTotal() {
     let total = 0;
     const courseSelected = document.querySelector('input[name="course_id"]:checked');
-    if (courseSelected && coursePrices[courseSelected.value]) {
-        total += parseFloat(coursePrices[courseSelected.value]);
+    if (courseSelected && coursesData[courseSelected.value]) {
+        const selectedCourse = coursesData[courseSelected.value];
+        total += parseFloat(selectedCourse.price);
+        total += parseFloat(selectedCourse.admin_tax || 0);
     }
 
     const transportSelect = document.querySelector('select[name="transport_id"]');

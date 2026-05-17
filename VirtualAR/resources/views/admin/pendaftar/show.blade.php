@@ -156,23 +156,27 @@
 
             {{-- Payment Validation --}}
             <div class="action-box">
-                <h3>💰 Validasi Pembayaran</h3>
-                @if($applicant->payment_status == 'pending_validation')
+                <h3>💰 Status Keuangan</h3>
+                @if($applicant->payment_status != 'paid')
                     <form action="{{ route('admin.pendaftar.validate_payment', $applicant->id) }}" method="POST">
                         @csrf
                         <button type="submit" class="btn btn-success btn-block">
                             <svg style="width:16px;height:16px" viewBox="0 0 24 24"><path fill="currentColor" d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/></svg>
-                            Konfirmasi Pembayaran Lunas
+                            Tandai Sebagai LUNAS
                         </button>
                     </form>
-                @elseif($applicant->payment_status == 'paid')
+                    @if($applicant->payment_status == 'pending_validation')
+                        <p style="font-size: 0.75rem; color: #f59e0b; margin-top: 8px; font-weight: 600; text-align: center;">
+                            ⚠️ Siswa sudah mengunggah bukti bayar.
+                        </p>
+                    @endif
+                @else
                     <div class="alert alert-success" style="margin:0;">
                         <svg style="width:18px;height:18px;flex-shrink:0" viewBox="0 0 24 24"><path fill="currentColor" d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/></svg>
-                        Pembayaran sudah divalidasi ✓
+                        Transaksi Lunas ✓
                     </div>
-                @else
-                    <div style="color:#94a3b8; font-size:0.875rem; text-align:center; padding:12px;">
-                        Menunggu pendaftar upload bukti...
+                    <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 8px; text-align: center; font-weight: 600;">
+                        Tercatat dalam laporan keuangan.
                     </div>
                 @endif
             </div>

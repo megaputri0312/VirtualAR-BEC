@@ -108,21 +108,6 @@ class TutorialController extends Controller
     {
         $stats = TutorialStat::firstOrCreate(['id' => 1], ['views' => 0, 'likes' => 0]);
         $stats->increment('views');
-        $stats->increment('likes');
-
-        $placeholderComments = [
-            "Wah, keren banget gedungnya!",
-            "BEC emang terbaik, informasinya lengkap.",
-            "Gak sabar mau gabung ke BEC!",
-            "Virtual tour-nya membantu banget.",
-            "Keren, AR-nya jalan lancar di HP saya."
-        ];
-
-        TutorialComment::create([
-            'user_name' => 'Sobat Brilliant',
-            'comment_text' => $placeholderComments[array_rand($placeholderComments)],
-            'is_admin' => false,
-        ]);
 
         return response()->json([
             'success' => true,

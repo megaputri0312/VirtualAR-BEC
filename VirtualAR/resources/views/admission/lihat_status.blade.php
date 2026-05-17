@@ -26,12 +26,14 @@ $currentStep = $steps[$status] ?? 1;
 
 <h2>Status Saat Ini</h2>
 
-<h1 style="font-size:32px;font-weight:900;color:#4f46e5">
-{{ strtoupper($status) }}
+<h1 style="font-size:32px;font-weight:900;color:{{ $registration->payment_status == 'paid' ? '#10b981' : '#4f46e5' }}">
+{{ $registration->payment_status == 'paid' ? 'LUNAS' : strtoupper($status) }}
 </h1>
 
 <p>
-@if($status=='pending')
+@if($registration->payment_status == 'paid')
+Selamat! Pembayaran Anda sudah diverifikasi dan Anda resmi terdaftar.
+@elseif($status=='pending')
 Data Anda sedang diperiksa admin.
 @elseif($status=='verified')
 Data sudah diverifikasi, lanjut pembayaran.
@@ -62,7 +64,7 @@ line-height:50px;
 font-weight:bold;
 color:white;
 background:
-{{ $currentStep >= $i+1 ? '#4f46e5' : '#cbd5e1' }}">
+{{ $currentStep >= $i+1 ? ($registration->payment_status == 'paid' ? '#10b981' : '#4f46e5') : '#cbd5e1' }}">
 {{ $i+1 }}
 </div>
 
@@ -81,20 +83,38 @@ background:
 
 <h3>Detail Pendaftaran</h3>
 
-<p><b>Kursus :</b> {{ $registration->course->name }}</p>
-<p><b>Periode :</b> {{ $registration->period->name }}</p>
+<p><b>Kursus :</b> {{ $registration->course->name }} (Rp {{ number_format($registration->course->price ?? 0, 0, ',', '.') }})</p>
+<p><b>Biaya Pendaftaran / Admin :</b> 
+    @if(($registration->course->admin_tax ?? 0) > 0)
+        Rp {{ number_format($registration->course->admin_tax, 0, ',', '.') }}
+    @else
+        <span style="color:#10b981; font-weight:bold">Gratis</span>
+    @endif
+</p>
 <p><b>Transport :</b> {{ $registration->transport->name ?? '-' }} (Rp {{ number_format($registration->transport->price ?? 0, 0, ',', '.') }})</p>
-<p><b>Total Biaya :</b> Rp {{ number_format(($registration->course->price ?? 0) + ($registration->transport->price ?? 0), 0, ',', '.') }}</p>
+<p><b>Total Biaya :</b> Rp {{ number_format(($registration->course->price ?? 0) + ($registration->course->admin_tax ?? 0) + ($registration->transport->price ?? 0), 0, ',', '.') }}</p>
 
 <p>
 <b>Status Bayar :</b>
 
 @if($registration->payment_status=='paid')
-<span style="color:green">✔ Lunas</span>
+<span style="color:#10b981; font-weight:bold;">✔ Lunas ({{ strtoupper($registration->payment_type ?? 'Konfirmasi Admin') }})</span>
 @else
-<span style="color:orange">Menunggu Pembayaran</span>
+<span style="color:orange; font-weight:bold;">Menunggu Pembayaran</span>
 @endif
 </p>
+
+@if($registration->payment_status == 'paid')
+<a href="{{ route('pos.invoice', $registration->id) }}" target="_blank" class="btn btn-primary" style="background:#10b981; border:none; margin-top:10px; width:100%; font-weight:bold; font-size:1.1rem; padding:15px; text-align:center; display:flex; align-items:center; justify-content:center; gap:10px; text-decoration:none; color:white; border-radius:10px; box-shadow: 0 4px 12px rgba(16,185,129,0.2);">
+    <i class="fas fa-print"></i> CETAK INVOICE / BUKTI DAFTAR
+</a>
+@endif
+
+@if($registration->payment_status != 'paid' && $registration->snap_token)
+<button id="pay-button" class="btn btn-primary" style="background:#10b981; border:none; margin-top:10px; width:100%; font-weight:bold; font-size:1.1rem; padding:15px;">
+    💳 BAYAR SEKARANG
+</button>
+@endif
 
 @if($registration->payment_proof)
 <img src="{{ asset('storage/'.$registration->payment_proof) }}"
@@ -172,4 +192,29 @@ Mulai Daftar
 
 </div>
 
+@endsection
+
+@section('extra-scripts')
+<script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ config('midtrans.client_key') }}"></script>
+<script type="text/javascript">
+    const payButton = document.getElementById('pay-button');
+    if (payButton) {
+        payButton.onclick = function () {
+            window.snap.pay('{{ $registration->snap_token }}', {
+                onSuccess: function (result) {
+                    window.location.href = "{{ route('lihat_status') }}";
+                },
+                onPending: function (result) {
+                    window.location.href = "{{ route('lihat_status') }}";
+                },
+                onError: function (result) {
+                    alert("Pembayaran gagal!");
+                },
+                onClose: function () {
+                    alert('Anda menutup popup pembayaran sebelum selesai.');
+                }
+            });
+        };
+    }
+</script>
 @endsection
